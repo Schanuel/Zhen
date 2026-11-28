@@ -1414,6 +1414,14 @@ body .surfchips button[aria-pressed="true"] small { color: inherit; opacity: .72
 @media (prefers-reduced-motion: reduce) { .fdate-days { transition: none !important; } }
 /* ===== fim do calendário de escolher data ===== */
 
+/* ===== Fundo "Brasa" da aba Calendário — para desfazer, apague este bloco ===== */
+body.cal-brasa { background: #050506; }
+body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1; pointer-events: none;
+  background: radial-gradient(60% 50% at 0% 0%, rgba(227, 32, 47, .24), transparent 70%),
+    radial-gradient(55% 45% at 100% 100%, rgba(255, 110, 30, .16), transparent 70%),
+    radial-gradient(35% 30% at 90% 8%, rgba(227, 32, 47, .10), transparent 70%), #050506; }
+/* ===== fim do fundo brasa ===== */
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -2637,6 +2645,7 @@ body .surfchips button[aria-pressed="true"] small { color: inherit; opacity: .72
   function applySportTheme() {
     try {
       const onRes = !$("tab-resultados").hidden;
+      document.body.classList.toggle("cal-brasa", !onRes);   // fundo "Brasa" só na aba Calendário
       document.body.classList.toggle("theme-pingpong", onRes && isPingPong());
       document.body.classList.toggle("theme-tenis", onRes && !allSports && (curSport || "").toLowerCase() === "tênis");
       document.body.classList.toggle("theme-beach", onRes && !allSports && (curSport || "").toLowerCase() === "beach tennis");
