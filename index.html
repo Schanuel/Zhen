@@ -1434,6 +1434,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   background: radial-gradient(70% 30% at 50% 100%, rgba(255, 110, 40, .22), transparent 70%), linear-gradient(180deg, #050506 0%, #070406 40%, #1d060b 75%, #3a0a12 100%); }
 /* ===== fim do fundo brasa ===== */
 
+/* observação embaixo da atividade, na lista do mês */
+.mt .mobs { display: block; margin-top: 3px; font-size: .78rem; font-weight: 500; color: var(--ink-3); line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -2290,7 +2293,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       const rows = days.get(k); const d = parseISO(k);
       return `<button type="button" class="m" data-day="${k}">
         <span class="md${dayClass(rows)}">${pad(d.getDate())}<small>${SEMANA[d.getDay()].slice(0, 3)}</small></span>
-        <span class="mt">${rows.map((r) => esc(r.atividade) + (totalMode ? ` <small style="color:var(--muted)">(${esc(calName(calOf(r)))})</small>` : "")).join(" · ")}</span>
+        <span class="mt">${rows.map((r) => esc(r.atividade) + (totalMode ? ` <small style="color:var(--muted)">(${esc(calName(calOf(r)))})</small>` : "")).join(" · ")}${rows.some((r) => r.obs) ? `<small class="mobs">${rows.filter((r) => r.obs).map((r) => esc(r.obs)).join(" · ")}</small>` : ""}</span>
         <span class="mh">${monthRight(rows)}</span>
       </button>`;
     }).join("") : `<div class="empty">Nada anotado em ${MESES[m]} ainda. Toque num dia do calendário para adicionar.</div>`;
