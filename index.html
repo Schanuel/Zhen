@@ -3482,6 +3482,8 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         entries.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top).forEach((en) => {
           const el = en.target, rb = en.rootBounds || { top: 0, height: innerHeight }, h = en.boundingClientRect.height;
           const vis = h > 0 && (en.intersectionRatio >= 0.5 || en.intersectionRect.height >= rb.height * 0.5);
+          // um item que já apareceu só some quando sai inteiro da tela (não apaga ao crescer, ex.: observação aberta)
+          if (!vis && el.dataset.al === "in" && en.intersectionRatio > 0) return;
           const st = vis ? "in" : (en.boundingClientRect.top + h / 2 < rb.top + rb.height / 2 ? "above" : "below");
           if (st === el.dataset.al) return;
           if (st === "in" && el._novo) { const d = (ordem++ * 0.05).toFixed(2); el.style.transitionDelay = `${d}s, ${d}s, 0s, 0s`; el._novo = false; vistos.add(chave(el)); }
