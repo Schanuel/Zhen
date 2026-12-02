@@ -1435,7 +1435,13 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 /* ===== fim do fundo brasa ===== */
 
 /* observação embaixo da atividade, na lista do mês */
-.mt .mobs { display: block; margin-top: 3px; font-size: .78rem; font-weight: 500; color: var(--ink-3); line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+.mt .mobs { margin-top: 3px; font-size: .78rem; font-weight: 500; }
+/* observação: uma linha com reticências; tocando, abre o texto todo */
+.mlist .m > *, .dayitems .it > *, .dayitems .itn { min-width: 0; }
+.obs-clip { display: block; max-width: 100%; margin-top: 3px; font-size: .8rem; font-weight: 500; line-height: 1.4; color: var(--ink-3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; border-radius: 6px; }
+.obs-clip:hover { color: var(--ink-2); }
+.obs-clip.aberta { white-space: normal; overflow-wrap: anywhere; color: var(--ink-2); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -2293,7 +2299,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       const rows = days.get(k); const d = parseISO(k);
       return `<button type="button" class="m" data-day="${k}">
         <span class="md${dayClass(rows)}">${pad(d.getDate())}<small>${SEMANA[d.getDay()].slice(0, 3)}</small></span>
-        <span class="mt">${rows.map((r) => esc(r.atividade) + (totalMode ? ` <small style="color:var(--muted)">(${esc(calName(calOf(r)))})</small>` : "")).join(" · ")}${rows.some((r) => r.obs) ? `<small class="mobs">${rows.filter((r) => r.obs).map((r) => esc(r.obs)).join(" · ")}</small>` : ""}</span>
+        <span class="mt">${rows.map((r) => esc(r.atividade) + (totalMode ? ` <small style="color:var(--muted)">(${esc(calName(calOf(r)))})</small>` : "")).join(" · ")}${rows.some((r) => r.obs) ? `<small class="mobs obs-clip" title="Toque para ver tudo">${rows.filter((r) => r.obs).map((r) => esc(r.obs)).join(" · ")}</small>` : ""}</span>
         <span class="mh">${monthRight(rows)}</span>
       </button>`;
     }).join("") : `<div class="empty">Nada anotado em ${MESES[m]} ainda. Toque num dia do calendário para adicionar.</div>`;
@@ -2383,7 +2389,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("sheetTotal").innerHTML = rows.length ? `${rows.length} atividade${rows.length > 1 ? "s" : ""}${sumMin(rows) ? ` · total <b>${fmtMin(sumMin(rows))}</b>` : ""}` : "Nada anotado neste dia";
     $("dayItems").innerHTML = rows.map((r) => `
       <li class="it ${r.id === editingId ? "editing" : ""}" data-id="${esc(r.id)}">
-        <span class="itn">${itemTitle(r)}${totalMode ? `<span class="ctag">${esc(calName(calOf(r)))}</span>` : ""}${itemDetail(r) ? `<span class="itd">${itemDetail(r)}</span>` : ""}</span>
+        <span class="itn">${itemTitle(r)}${totalMode ? `<span class="ctag">${esc(calName(calOf(r)))}</span>` : ""}${itemDetail(r) ? `<span class="itd">${itemDetail(r)}</span>` : ""}${r.obs ? `<span class="obs-clip" title="Toque para ver tudo">${esc(r.obs)}</span>` : ""}</span>
         <span class="ith">${r.minutos ? fmtMin(r.minutos) : ""}</span>
         <span class="acts">${!canWrite ? "" : pendingDelete.has(r.id)
           ? `<span class="confirm"><button class="icon" data-act="yes">Apagar</button><button class="icon" data-act="no">Manter</button></span>`
@@ -2407,7 +2413,6 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const bits = [];
     if (r.tipo === "leitura" && r.paginas) bits.push(`${r.paginas} página${r.paginas > 1 ? "s" : ""}`);
     if (r.tipo === "estudos" && r.questoes) bits.push(`${r.questoes} quest${r.questoes > 1 ? "ões" : "ão"}`);
-    if (r.obs) bits.push(esc(r.obs));
     if (r.detalhes) bits.push(esc(r.detalhes));
     return bits.join(" · ");
   }
@@ -2797,7 +2802,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         <span class="res ${r.resultado}">${r.resultado}</span>
         <div style="min-width:0">
           <div class="who">${rel === "com" ? `Com ${esc(r.parceiro)} vs ${opps}` : `vs ${opps}${r.parceiro ? ` <span class="meta">(com ${esc(r.parceiro)})</span>` : ""}`}</div>
-          <div class="meta">${brDate(r.data)} · ${esc(courtOf(r))} · ${esc(r.modalidade)}${r.obs ? " · " + esc(r.obs) : ""}</div>
+          <div class="meta">${brDate(r.data)} · ${esc(courtOf(r))} · ${esc(r.modalidade)}</div>${r.obs ? `<div class="obs-clip" title="Toque para ver tudo">${esc(r.obs)}</div>` : ""}
         </div>
         <div class="score">${esc(r.placar)}<small>sets ${esc(r.sets)}</small></div>
       </li>`;
@@ -2901,7 +2906,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         <div style="min-width:0">
           <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}</div>
           ${r.parceiro ? `<div class="meta">Parceiro: <b style="color:var(--fg)">${esc(r.parceiro)}</b></div>` : ""}
-          <div class="meta">${allSports ? `<span class="sporttag">${esc(sportOf(r))}</span>` : ""}${when} · ${esc(courtOf(r))} · ${esc(r.modalidade)}${r.obs ? " · " + esc(r.obs) : ""}</div>
+          <div class="meta">${allSports ? `<span class="sporttag">${esc(sportOf(r))}</span>` : ""}${when} · ${esc(courtOf(r))} · ${esc(r.modalidade)}</div>${r.obs ? `<div class="obs-clip" title="Toque para ver tudo">${esc(r.obs)}</div>` : ""}
         </div>
         <div class="score">${esc(r.placar)}<small>sets ${esc(r.sets)}</small></div>
         ${!canWrite ? "" : `<div class="actions">${pendingDelete.has(r.id)
@@ -3666,6 +3671,13 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     label();
   }
   document.querySelectorAll('input[type="date"]').forEach((inp) => { if (inp.id) fancyDate(inp); });
+
+  document.addEventListener("click", (e) => {
+    const o = e.target.closest && e.target.closest(".obs-clip"); if (!o) return;
+    if (!o.classList.contains("aberta") && o.scrollWidth <= o.clientWidth + 1) return;
+    e.preventDefault(); e.stopPropagation();
+    o.classList.toggle("aberta"); o.title = o.classList.contains("aberta") ? "Toque para fechar" : "Toque para ver tudo";
+  }, true);
 
   /* ---------- Modal open/close (transitions.dev): abre crescendo, fecha encolhendo ---------- */
   (function modalTransitions() {
