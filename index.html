@@ -1442,6 +1442,13 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .mlist .m, .dayitems .it { content-visibility: auto; contain-intrinsic-size: auto 64px; }
 /* ===== fim do desempenho ===== */
 
+/* editar partida */
+.match .actions { display: flex; align-items: center; gap: 2px; }
+.match .edit-btn { font-size: .78rem; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line-2); color: var(--ink-2); }
+.match .edit-btn:hover { color: var(--fg); border-color: var(--red-soft); }
+.match.editando { box-shadow: inset 0 0 0 1.5px var(--red); }
+#tForm2.editando { box-shadow: 0 0 0 1.5px var(--red), 0 20px 50px -24px rgba(0, 0, 0, .7); }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -1680,7 +1687,8 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         </div>
       </div>
       <div class="savebar">
-        <button type="submit">Salvar partida</button>
+        <button type="submit" id="tSubmit">Salvar partida</button>
+        <button type="button" class="ghost" id="tEditCancel" hidden>Cancelar edição</button>
         <span class="hint" id="tPreview"></span>
         <button type="button" class="h2hbtn" id="h2hOpen">H2H</button>
       </div>
@@ -2298,7 +2306,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       const rows = days.get(k); const d = parseISO(k);
       return `<button type="button" class="m" data-day="${k}">
         <span class="md${dayClass(rows)}">${pad(d.getDate())}<small>${SEMANA[d.getDay()].slice(0, 3)}</small></span>
-        <span class="mt">${rows.map((r) => esc(r.atividade) + (totalMode ? ` <small style="color:var(--muted)">(${esc(calName(calOf(r)))})</small>` : "")).join(" · ")}${rows.some((r) => r.obs) ? `<small class="mobs obs-clip" title="Toque para ver tudo">${rows.filter((r) => r.obs).map((r) => esc(r.obs)).join(" · ")}</small>` : ""}</span>
+        <span class="mt">${rows.map((r) => esc(r.atividade) + (totalMode ? ` <small style="color:var(--muted)">(${esc(calName(calOf(r)))})</small>` : "")).join(" · ")}${rows.some((r) => obsOf(r)) ? `<small class="mobs obs-clip" title="Toque para ver tudo">${rows.filter((r) => obsOf(r)).map((r) => esc(obsOf(r))).join(" · ")}</small>` : ""}</span>
         <span class="mh">${monthRight(rows)}</span>
       </button>`;
     }).join("") : `<div class="empty">Nada anotado em ${MESES[m]} ainda. Toque num dia do calendário para adicionar.</div>`;
@@ -2336,7 +2344,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     applyType();
     if (r.tipo === "leitura") { $("aBook").value = r.livro || ""; $("aPages").value = r.paginas || ""; $("aObs").value = r.obs || ""; }
     else if (r.tipo === "estudos") { $("aSubject").value = r.materia || ""; $("aQuestions").value = r.questoes || ""; $("aObs").value = r.obs || ""; }
-    else { $("aName").value = r.atividade || ""; $("aObs").value = r.obs || ""; }
+    else { $("aName").value = r.atividade || ""; $("aObs").value = obsOf(r); }
     const min = Number(r.minutos) || 0;
     $("aH").value = min >= 60 ? Math.floor(min / 60) : "";
     $("aM").value = min % 60 ? min % 60 : "";
@@ -2388,7 +2396,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("sheetTotal").innerHTML = rows.length ? `${rows.length} atividade${rows.length > 1 ? "s" : ""}${sumMin(rows) ? ` · total <b>${fmtMin(sumMin(rows))}</b>` : ""}` : "Nada anotado neste dia";
     $("dayItems").innerHTML = rows.map((r) => `
       <li class="it ${r.id === editingId ? "editing" : ""}" data-id="${esc(r.id)}">
-        <span class="itn">${itemTitle(r)}${totalMode ? `<span class="ctag">${esc(calName(calOf(r)))}</span>` : ""}${itemDetail(r) ? `<span class="itd">${itemDetail(r)}</span>` : ""}${r.obs ? `<span class="obs-clip" title="Toque para ver tudo">${esc(r.obs)}</span>` : ""}</span>
+        <span class="itn">${itemTitle(r)}${totalMode ? `<span class="ctag">${esc(calName(calOf(r)))}</span>` : ""}${itemDetail(r) ? `<span class="itd">${itemDetail(r)}</span>` : ""}${obsOf(r) ? `<span class="obs-clip" title="Toque para ver tudo">${esc(obsOf(r))}</span>` : ""}</span>
         <span class="ith">${r.minutos ? fmtMin(r.minutos) : ""}</span>
         <span class="acts">${!canWrite ? "" : pendingDelete.has(r.id)
           ? `<span class="confirm"><button class="icon" data-act="yes">Apagar</button><button class="icon" data-act="no">Manter</button></span>`
@@ -2407,6 +2415,13 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     if (r.tipo === "leitura") return `<span class="ttag">Leitura</span>${esc(r.livro)}`;
     if (r.tipo === "estudos") return `<span class="ttag">Estudos</span>${esc(r.materia)}`;
     return esc(r.atividade);
+  }
+  // observação de uma atividade; se ela veio de uma partida e não tem a sua, usa a da partida
+  function obsOf(r) {
+    if (r.obs) return r.obs;
+    if (!r.partida) return "";
+    const m = data.tenis.find((x) => x.id === r.partida);
+    return (m && m.obs) || "";
   }
   function itemDetail(r) {
     const bits = [];
@@ -2521,6 +2536,13 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     else if (!prev && linkMatch) body.partida = linkMatch;
     const ok = await save("atividades", prev ? prev.id : newId(), body);
     if (!ok) return;
+    if (body.partida) {
+      const m = data.tenis.find((x) => x.id === body.partida);
+      if (m && ((m.obs || "") !== (body.obs || "") || m.data !== body.data)) {
+        const { id, ...rest } = m;
+        await save("tenis", id, { ...rest, obs: body.obs || "", data: body.data });
+      }
+    }
     $("aName").value = ""; $("aH").value = ""; $("aM").value = "";
     closeSheet();
   });
@@ -2834,6 +2856,50 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("tOppLabel").textContent = d ? "Primeiro adversário" : "Adversário";
   }
   $("tType").addEventListener("change", applyDoubles);
+
+  /* ---------- editar uma partida já lançada ---------- */
+  let editingMatch = null;
+  function sairEdicaoPartida() {
+    editingMatch = null;
+    tPodium = ""; applyPodium();
+    $("tOpp").value = ""; $("tOpp2").value = ""; $("tPartner").value = ""; $("tScore").value = ""; $("tNote").value = ""; $("tPreview").textContent = "";
+    $("tDate").value = iso(new Date());
+    $("tSubmit").textContent = "Salvar partida"; $("tEditCancel").hidden = true;
+    $("tGrpTitle").textContent = allSports ? `Nova partida de ${curSport}` : "Partida";
+    $("tForm2").classList.remove("editando");
+    document.querySelectorAll(".match.editando").forEach((m) => m.classList.remove("editando"));
+  }
+  function editarPartida(id) {
+    const r = data.tenis.find((x) => x.id === id); if (!r) return;
+    if (!$("allBg").hidden) $("allBg").hidden = true;
+    // o formulário passa a ser o do esporte dessa partida
+    if (allSports || sportOf(r) !== curSport) {
+      allSports = false; try { localStorage.setItem("zhen_todos", "0"); } catch {}
+      curSport = sportOf(r); try { localStorage.setItem("zhen_esporte", curSport); } catch {}
+      renderTennis();
+    }
+    editingMatch = id;
+    $("tDate").value = r.data || iso(new Date());
+    $("tScore").value = r.placar || "";
+    $("tType").value = r.modalidade === "Duplas" ? "Duplas" : "Simples"; applyDoubles();
+    $("tOpp").value = r.adversario || ""; $("tOpp2").value = r.adversario2 || ""; $("tPartner").value = r.parceiro || "";
+    const q = courtOf(r); if ([...$("tSurf").options].some((o) => o.value === q)) $("tSurf").value = q;
+    tKind = kindOf(r) === "torneio" ? "torneio" : "treino";
+    $("tKind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x.dataset.k === tKind));
+    tPodium = podiumOf(r); applyPodium();
+    $("tNote").value = r.obs || "";
+    const lig = data.atividades.find((a) => a.partida === id);
+    if (lig && [...$("tCal").options].some((o) => o.value === calOf(lig))) $("tCal").value = calOf(lig);
+    $("tPreview").textContent = "";
+    $("tSubmit").textContent = "Salvar alterações"; $("tEditCancel").hidden = false;
+    $("tGrpTitle").textContent = "Editando partida";
+    $("tForm2").classList.add("editando");
+    document.querySelectorAll(".match.editando").forEach((m) => m.classList.remove("editando"));
+    document.querySelectorAll(`.match[data-id="${CSS.escape(id)}"]`).forEach((m) => m.classList.add("editando"));
+    $("tForm2").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("tScore").focus({ preventScroll: true }), 350);
+  }
+  $("tEditCancel").addEventListener("click", sairEdicaoPartida);
   applyDoubles();
   $("tForm2").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -2845,19 +2911,34 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const opps = [$("tOpp").value.trim(), duplas ? $("tOpp2").value.trim() : ""].filter(Boolean).join(" e ");
     const texto = `${curSport}${duplas ? " (duplas)" : ""} vs ${opps} · ${p.result === "V" ? "Vitória" : "Derrota"} ${p.sets.map(([a, b]) => `${a}-${b}`).join(" ")}`;
     const day = $("tDate").value;
-    const matchId = newId();
+    const editando = editingMatch ? data.tenis.find((x) => x.id === editingMatch) : null;
+    const matchId = editando ? editando.id : newId();
     const actId = newId();
     const torneio = tKind === "torneio";
     const okMatch = await save("tenis", matchId, {
-      esporte: curSport,
+      ...(editando ? (({ id, ...rest }) => rest)(editando) : {}),
+      esporte: editando ? sportOf(editando) : curSport,
       parceiro: duplas ? $("tPartner").value.trim() : "", adversario2: duplas ? $("tOpp2").value.trim() : "",
       data: $("tDate").value, adversario: $("tOpp").value.trim(),
       placar: p.sets.map(([a, b]) => `${a}-${b}`).join(" "), sets: `${p.me}-${p.op}`, resultado: p.result,
-      quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), criado: Date.now(),
+      quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), criado: editando ? (editando.criado || Date.now()) : Date.now(),
     });
     if (!okMatch) return;
+    if (editando) {
+      // a atividade ligada a essa partida no calendário acompanha a edição (data, texto, torneio, observação)
+      const ligadas = data.atividades.filter((a) => a.partida === matchId);
+      for (const a of ligadas) {
+        const { id, ...rest } = a;
+        await save("atividades", id, { ...rest, data: day, cal: calId || rest.cal, atividade: texto, torneio, colocacao: torneio ? tPodium : "", obs: $("tNote").value.trim() });
+      }
+      if (!ligadas.length && calId) await save("atividades", actId, { data: day, cal: calId, tipo: "geral", atividade: texto, minutos: 0, partida: matchId, torneio, colocacao: torneio ? tPodium : "", obs: $("tNote").value.trim(), criado: Date.now() });
+      sairEdicaoPartida();
+      status("Partida atualizada.");
+      setTimeout(() => status(""), 2500);
+      return;
+    }
     // a partida já entra no calendário escolhido; a janela do dia abre para colocar o tempo
-    const okAct = calId ? await save("atividades", actId, { data: day, cal: calId, tipo: "geral", atividade: texto, minutos: 0, partida: matchId, torneio, colocacao: torneio ? tPodium : "", criado: Date.now() }) : false;
+    const okAct = calId ? await save("atividades", actId, { data: day, cal: calId, tipo: "geral", atividade: texto, minutos: 0, partida: matchId, torneio, colocacao: torneio ? tPodium : "", obs: $("tNote").value.trim(), criado: Date.now() }) : false;
     tPodium = ""; applyPodium();
     $("tOpp").value = ""; $("tOpp2").value = ""; $("tPartner").value = ""; $("tScore").value = ""; $("tNote").value = ""; $("tPreview").textContent = "";
     if (okAct && canWrite) sendToCalendar(calId, day, actId);
@@ -2867,7 +2948,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     renderSportPick();
     $("tAllSports").setAttribute("aria-pressed", allSports);
     $("tab-resultados").classList.toggle("all-on", allSports);
-    $("tGrpTitle").textContent = allSports ? `Nova partida de ${curSport}` : "Partida";
+    $("tGrpTitle").textContent = editingMatch ? "Editando partida" : allSports ? `Nova partida de ${curSport}` : "Partida";
     renderH2H();
     const rows = data.tenis.filter(inView).sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.criado || 0) - (a.criado || 0));
     const wins = rows.filter((r) => r.resultado === "V").length;
@@ -2900,7 +2981,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   function matchItem(r) {
       const d = r.data ? parseISO(r.data) : null;
       const when = d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
-      return `<li class="match" data-id="${esc(r.id)}">
+      return `<li class="match${r.id === editingMatch ? " editando" : ""}" data-id="${esc(r.id)}">
         <span class="res ${r.resultado}" aria-label="${r.resultado === "V" ? "Vitória" : "Derrota"}">${r.resultado}</span>
         <div style="min-width:0">
           <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}</div>
@@ -2910,7 +2991,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         <div class="score">${esc(r.placar)}<small>sets ${esc(r.sets)}</small></div>
         ${!canWrite ? "" : `<div class="actions">${pendingDelete.has(r.id)
           ? `<span class="confirm">Apagar partida? <button class="icon" data-act="del-yes">Sim</button><button class="icon" data-act="del-no">Não</button></span>`
-          : `<button class="icon del-x" data-act="del" aria-label="Apagar partida" title="Apagar partida">×</button>`}</div>`}
+          : `<button class="icon edit-btn" data-act="edit" aria-label="Editar partida" title="Editar partida">Editar</button><button class="icon del-x" data-act="del" aria-label="Apagar partida" title="Apagar partida">×</button>`}</div>`}
       </li>`;
   }
 
@@ -2953,6 +3034,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   $("allList").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-act]"); if (!btn) return;
     const id = btn.closest("li").dataset.id; const act = btn.dataset.act;
+    if (act === "edit") { editarPartida(id); return; }
     if (act === "del") { pendingDelete.add(id); renderAllMatches(); }
     if (act === "del-no") { pendingDelete.delete(id); renderAllMatches(); }
     if (act === "del-yes") { pendingDelete.delete(id); removeMatch(id); }
@@ -2960,6 +3042,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   $("tList").addEventListener("click", (e) => {
     const btn = e.target.closest("button[data-act]"); if (!btn) return;
     const id = btn.closest("li").dataset.id; const act = btn.dataset.act;
+    if (act === "edit") { editarPartida(id); return; }
     if (act === "del") { pendingDelete.add(id); renderTennis(); }
     if (act === "del-no") { pendingDelete.delete(id); renderTennis(); }
     if (act === "del-yes") { pendingDelete.delete(id); removeMatch(id); }
