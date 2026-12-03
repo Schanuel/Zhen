@@ -3906,7 +3906,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const opps = [r.adversario, duplas ? r.adversario2 : ""].filter(Boolean);
     const sets = (r.placar || "").trim().split(/\s+/).map((p) => p.split(/\s*[-x/]\s*/).map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));
     const nSets = Math.max(1, sets.length);
-    const eu = duplas && r.parceiro ? `Você e ${esc(r.parceiro)}` : "Você";
+    // nome da pessoa (o do perfil); se ainda não tiver nome, fica "Você"
+    const meuNome = (() => { const n = perfilNome(); return n && n !== "Seu perfil" ? esc(n) : "Você"; })();
+    const eu = duplas && r.parceiro ? `${meuNome} e ${esc(r.parceiro)}` : meuNome;
     const eles = opps.map(esc).join(" e ") || "Adversário";
     const linha = (nome, venceu, lado) => `<div class="md-row${venceu ? " venceu" : ""}" style="--sets:${nSets}"><div class="nome">${nome}</div>${sets.map(([a, b]) => { const mine = lado === 0 ? a : b, other = lado === 0 ? b : a; return `<div class="s${mine > other ? " ganhou" : ""}">${mine}</div>`; }).join("")}</div>`;
     const lig = data.atividades.find((a) => a.partida === id);
