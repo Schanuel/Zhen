@@ -1449,6 +1449,78 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .match.editando { box-shadow: inset 0 0 0 1.5px var(--red); }
 #tForm2.editando { box-shadow: 0 0 0 1.5px var(--red), 0 20px 50px -24px rgba(0, 0, 0, .7); }
 
+/* ===== Detalhes da partida (tela que abre ao tocar numa partida) ===== */
+.fotofield { grid-column: 1 / -1; }
+.fotopick { display: flex; align-items: center; gap: 10px; }
+.fotobtn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; background: transparent; color: var(--ink-2); border: 1px dashed var(--line-2); font-weight: 600; font-size: .88rem; }
+.fotobtn:hover { color: var(--fg); border-color: var(--red-soft); filter: none; }
+.fotobtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fotoprev { position: relative; width: 76px; height: 56px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line-2); flex: none; }
+.fotoprev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fototirar { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; padding: 0; border-radius: 99px; display: grid; place-items: center; background: rgba(0, 0, 0, .7); color: #fff; font-size: .9rem; line-height: 1; }
+.match { cursor: pointer; }
+.match .fotoic { display: inline-flex; vertical-align: -2px; margin-left: 6px; color: var(--ink-3); }
+.match .fotoic svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+.sheet.mdet { position: relative; max-width: 560px; padding: 0; gap: 0; overflow: auto; }
+.mdet-close { position: absolute; top: 12px; right: 12px; z-index: 5; background: rgba(0, 0, 0, .55) !important; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.md-hero { position: relative; min-height: 150px; display: flex; align-items: flex-end; padding: 20px 20px 18px; overflow: hidden;
+  background: radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--red) 40%, transparent), transparent 60%), radial-gradient(80% 100% at 100% 100%, rgba(255, 110, 30, .18), transparent 70%), #0b0b0e; }
+.md-hero.com-foto { min-height: 230px; cursor: zoom-in; }
+.md-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--dropdown-ease); }
+.md-hero.com-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .05) 30%, rgba(5, 5, 6, .92) 100%); }
+.md-hero.zoom { min-height: 0; cursor: zoom-out; display: block; padding: 0; }
+.md-hero.zoom img { position: static; height: auto; max-height: 75vh; object-fit: contain; background: #000; }
+.md-hero.zoom::after, .md-hero.zoom .md-hero-txt { display: none; }
+.md-hero-txt { position: relative; z-index: 1; display: grid; gap: 8px; min-width: 0; }
+.md-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.md-tag { font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .18); }
+.md-tag.res-V { background: var(--red); border-color: var(--red); color: var(--chip-ink, #fff); }
+.md-tag.res-D { background: rgba(0, 0, 0, .45); }
+.md-title { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: clamp(1.9rem, 7vw, 2.6rem); line-height: .95; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.md-title small { display: block; font-family: var(--font-body); font-weight: 600; font-size: .85rem; text-transform: none; color: rgba(255, 255, 255, .75); margin-bottom: 4px; letter-spacing: 0; }
+.md-body { display: grid; gap: 14px; padding: 18px 18px 22px; }
+.md-sec { display: grid; gap: 10px; }
+.md-sec > h4 { margin: 0; font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+/* placar estilo transmissão */
+.md-board { border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: rgba(255, 255, 255, .03); }
+.md-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--sets), 44px); align-items: center; }
+.md-row + .md-row { border-top: 1px solid var(--line); }
+.md-row .nome { padding: 12px 14px; font-weight: 700; font-size: .95rem; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.md-row.venceu .nome { color: #fff; }
+.md-row.venceu .nome::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--red); flex: none; }
+.md-row .s { text-align: center; font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; color: var(--ink-3); padding: 12px 0; }
+.md-row .s.ganhou { color: #fff; background: rgba(255, 255, 255, .05); }
+.md-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.md-info { padding: 11px 13px; border-radius: 12px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); min-width: 0; }
+.md-info span { display: block; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.md-info b { display: block; font-size: .95rem; color: var(--fg); overflow-wrap: anywhere; }
+.md-obs { padding: 13px 14px; border-radius: 12px; background: rgba(255, 255, 255, .035); border: 1px solid var(--line); color: var(--ink-2); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* H2H */
+.md-h2h { display: grid; gap: 8px; }
+.md-h2h-card { padding: 13px 14px; border-radius: 14px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01)); display: grid; gap: 10px; }
+.md-h2h-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.md-h2h-top b { font-size: 1rem; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.md-h2h-top small { font-size: .72rem; color: var(--ink-3); font-weight: 600; }
+.md-h2h-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.md-h2h-nums div { text-align: center; padding: 8px 4px; border-radius: 10px; background: rgba(0, 0, 0, .25); }
+.md-h2h-nums strong { display: block; font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; line-height: 1; color: #fff; }
+.md-h2h-nums div:first-child strong { color: var(--red); }
+.md-h2h-nums div > span { font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.md-forma { display: flex; gap: 5px; align-items: center; }
+.md-forma em { font-style: normal; font-size: .68rem; color: var(--ink-3); margin-right: 4px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.md-forma i { width: 22px; height: 22px; border-radius: 99px; display: grid; place-items: center; font-style: normal; font-size: .68rem; font-weight: 800; border: 1.5px solid var(--line-2); color: var(--ink-2); }
+.md-forma i.V { background: var(--red); border-color: var(--red); color: var(--chip-ink, #fff); }
+.md-forma i.atual { box-shadow: 0 0 0 2px #fff; }
+.md-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.md-acoes button { flex: 1; min-width: 130px; }
+/* entrada em cascata das seções */
+.mdet .md-in { animation: mdIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 80ms); }
+@keyframes mdIn { from { opacity: 0; transform: translateY(14px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@media (max-width: 520px) { .md-row { grid-template-columns: minmax(0, 1fr) repeat(var(--sets), 38px); } .md-hero.com-foto { min-height: 200px; } }
+@media (prefers-reduced-motion: reduce) { .mdet .md-in { animation: none !important; } }
+/* ===== fim dos detalhes da partida ===== */
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -1680,6 +1752,14 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
             <label class="label" for="tNote">Observação</label>
             <input id="tNote" placeholder="Opcional" maxlength="120">
           </div>
+          <div class="field fotofield">
+            <span class="label">Foto da partida (opcional)</span>
+            <div class="fotopick" id="tFotoPick">
+              <button type="button" class="fotobtn" id="tFotoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/></svg><span>Adicionar foto</span></button>
+              <div class="fotoprev" id="tFotoPrev" hidden><img alt="Foto da partida" id="tFotoImg"><button type="button" class="fototirar" id="tFotoTirar" aria-label="Remover foto">×</button></div>
+            </div>
+            <input type="file" accept="image/*" id="tFotoFile" hidden>
+          </div>
           <div class="field">
             <label class="label" for="tCal">Lançar no calendário</label>
             <select id="tCal"></select>
@@ -1773,6 +1853,12 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 </div>
 
 <!-- Janela do dia -->
+<div class="sheet-bg" id="matchBg" hidden>
+  <div class="sheet mdet" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+    <button type="button" class="close mdet-close" id="mdClose" aria-label="Fechar">×</button>
+    <div id="mdBody"></div>
+  </div>
+</div>
 <div class="sheet-bg daybg" id="sheetBg" hidden>
   <button type="button" class="dside" data-shift="-1" aria-label="Dia anterior">‹</button>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -2819,7 +2905,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       .sort((a, b) => (b.r.data || "").localeCompare(a.r.data || "") || (b.r.criado || 0) - (a.r.criado || 0));
     $("hMatches").innerHTML = all.length ? all.map(({ r, rel }) => {
       const opps = [r.adversario, r.adversario2].filter(Boolean).map(esc).join(" e ");
-      return `<li class="match">
+      return `<li class="match" data-id="${esc(r.id)}">
         <span class="res ${r.resultado}">${r.resultado}</span>
         <div style="min-width:0">
           <div class="who">${rel === "com" ? `Com ${esc(r.parceiro)} vs ${opps}` : `vs ${opps}${r.parceiro ? ` <span class="meta">(com ${esc(r.parceiro)})</span>` : ""}`}</div>
@@ -2861,7 +2947,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   let editingMatch = null;
   function sairEdicaoPartida() {
     editingMatch = null;
-    tPodium = ""; applyPodium();
+    tPodium = ""; applyPodium(); tFoto = ""; mostraFoto();
     $("tOpp").value = ""; $("tOpp2").value = ""; $("tPartner").value = ""; $("tScore").value = ""; $("tNote").value = ""; $("tPreview").textContent = "";
     $("tDate").value = iso(new Date());
     $("tSubmit").textContent = "Salvar partida"; $("tEditCancel").hidden = true;
@@ -2887,7 +2973,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     tKind = kindOf(r) === "torneio" ? "torneio" : "treino";
     $("tKind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x.dataset.k === tKind));
     tPodium = podiumOf(r); applyPodium();
-    $("tNote").value = r.obs || "";
+    $("tNote").value = r.obs || ""; tFoto = r.foto || ""; mostraFoto();
     const lig = data.atividades.find((a) => a.partida === id);
     if (lig && [...$("tCal").options].some((o) => o.value === calOf(lig))) $("tCal").value = calOf(lig);
     $("tPreview").textContent = "";
@@ -2921,7 +3007,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       parceiro: duplas ? $("tPartner").value.trim() : "", adversario2: duplas ? $("tOpp2").value.trim() : "",
       data: $("tDate").value, adversario: $("tOpp").value.trim(),
       placar: p.sets.map(([a, b]) => `${a}-${b}`).join(" "), sets: `${p.me}-${p.op}`, resultado: p.result,
-      quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), criado: editando ? (editando.criado || Date.now()) : Date.now(),
+      quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), foto: tFoto || "", criado: editando ? (editando.criado || Date.now()) : Date.now(),
     });
     if (!okMatch) return;
     if (editando) {
@@ -2941,6 +3027,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const okAct = calId ? await save("atividades", actId, { data: day, cal: calId, tipo: "geral", atividade: texto, minutos: 0, partida: matchId, torneio, colocacao: torneio ? tPodium : "", obs: $("tNote").value.trim(), criado: Date.now() }) : false;
     tPodium = ""; applyPodium();
     $("tOpp").value = ""; $("tOpp2").value = ""; $("tPartner").value = ""; $("tScore").value = ""; $("tNote").value = ""; $("tPreview").textContent = "";
+    tFoto = ""; mostraFoto();
     if (okAct && canWrite) sendToCalendar(calId, day, actId);
   });
 
@@ -2984,7 +3071,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       return `<li class="match${r.id === editingMatch ? " editando" : ""}" data-id="${esc(r.id)}">
         <span class="res ${r.resultado}" aria-label="${r.resultado === "V" ? "Vitória" : "Derrota"}">${r.resultado}</span>
         <div style="min-width:0">
-          <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}</div>
+          <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}${r.foto ? `<span class="fotoic" title="Tem foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/></svg></span>` : ""}</div>
           ${r.parceiro ? `<div class="meta">Parceiro: <b style="color:var(--fg)">${esc(r.parceiro)}</b></div>` : ""}
           <div class="meta">${allSports ? `<span class="sporttag">${esc(sportOf(r))}</span>` : ""}${when} · ${esc(courtOf(r))} · ${esc(r.modalidade)}</div>${r.obs ? `<div class="obs-clip" title="Toque para ver tudo">${esc(r.obs)}</div>` : ""}
         </div>
@@ -3763,12 +3850,118 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     o.classList.toggle("aberta"); o.title = o.classList.contains("aberta") ? "Toque para fechar" : "Toque para ver tudo";
   }, true);
 
+  /* ---------- Foto da partida (no formulário) ---------- */
+  let tFoto = "";
+  function mostraFoto() {
+    $("tFotoPrev").hidden = !tFoto; if (tFoto) $("tFotoImg").src = tFoto;
+    $("tFotoBtn").querySelector("span").textContent = tFoto ? "Trocar foto" : "Adicionar foto";
+  }
+  $("tFotoBtn").addEventListener("click", () => $("tFotoFile").click());
+  $("tFotoTirar").addEventListener("click", () => { tFoto = ""; mostraFoto(); });
+  $("tFotoFile").addEventListener("change", async () => {
+    const f = $("tFotoFile").files[0]; $("tFotoFile").value = "";
+    if (!f || !f.type.startsWith("image/")) return;
+    try {
+      const url = URL.createObjectURL(f);
+      const img = await new Promise((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = url; });
+      // reduz para no máximo 1100 px no lado maior (fica leve para salvar e abrir em qualquer aparelho)
+      const M = 1100, k = Math.min(1, M / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let q = 0.78, out = c.toDataURL("image/jpeg", q);
+      while (out.length > 520000 && q > 0.4) { q -= 0.08; out = c.toDataURL("image/jpeg", q); }
+      tFoto = out; mostraFoto();
+    } catch (err) { console.error(err); status("Não consegui usar essa imagem. Tente outra foto.", "err"); }
+  });
+
+  /* ---------- Tela de detalhes da partida ---------- */
+  const mesmoNome = (a, b) => norm(a || "") === norm(b || "") && !!norm(a || "");
+  function h2hContra(nome, esporte, atualId) {
+    const jogos = data.tenis.filter((x) => sportOf(x) === esporte && (mesmoNome(x.adversario, nome) || mesmoNome(x.adversario2, nome)))
+      .sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.criado || 0) - (a.criado || 0));
+    return h2hCard(nome, jogos, atualId, "contra");
+  }
+  function h2hCom(nome, esporte, atualId) {
+    const jogos = data.tenis.filter((x) => sportOf(x) === esporte && mesmoNome(x.parceiro, nome))
+      .sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.criado || 0) - (a.criado || 0));
+    return h2hCard(nome, jogos, atualId, "com");
+  }
+  const digitos = (t) => `<span class="t-digit-group is-animating">${[...String(t)].map((c, i, a) => `<span class="t-digit"${a.length > 2 && i === a.length - 2 ? ' data-stagger="1"' : a.length > 2 && i === a.length - 1 ? ' data-stagger="2"' : ""}>${esc(c)}</span>`).join("")}</span>`;
+  function h2hCard(nome, jogos, atualId, tipo) {
+    const v = jogos.filter((x) => x.resultado === "V").length, d = jogos.length - v;
+    const forma = jogos.slice(0, 6).map((x) => `<i class="${x.resultado}${x.id === atualId ? " atual" : ""}" title="${brDate(x.data)}">${x.resultado}</i>`).join("");
+    return `<div class="md-h2h-card">
+      <div class="md-h2h-top"><b>${tipo === "com" ? "Com " : "vs "}${esc(nome)}</b><small>${jogos.length} partida${jogos.length === 1 ? "" : "s"}${tipo === "com" ? " juntos" : ""}</small></div>
+      <div class="md-h2h-nums"><div><strong>${digitos(v)}</strong><span>Vitórias</span></div><div><strong>${digitos(d)}</strong><span>Derrotas</span></div><div><strong>${digitos(pctOf(v, d))}</strong><span>Aproveit.</span></div></div>
+      <div class="md-forma"><em>Últimas</em>${forma}</div>
+    </div>`;
+  }
+  let mdAtual = null;
+  function abrirPartida(id) {
+    const r = data.tenis.find((x) => x.id === id); if (!r) return;
+    mdAtual = id;
+    const esporte = sportOf(r), duplas = r.modalidade === "Duplas";
+    const d = r.data ? parseISO(r.data) : null;
+    const quando = d ? `${SEMANA[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` : "";
+    const opps = [r.adversario, duplas ? r.adversario2 : ""].filter(Boolean);
+    const sets = (r.placar || "").trim().split(/\s+/).map((p) => p.split(/\s*[-x/]\s*/).map(Number)).filter((p) => p.length === 2 && p.every(Number.isFinite));
+    const nSets = Math.max(1, sets.length);
+    const eu = duplas && r.parceiro ? `Você e ${esc(r.parceiro)}` : "Você";
+    const eles = opps.map(esc).join(" e ") || "Adversário";
+    const linha = (nome, venceu, lado) => `<div class="md-row${venceu ? " venceu" : ""}" style="--sets:${nSets}"><div class="nome">${nome}</div>${sets.map(([a, b]) => { const mine = lado === 0 ? a : b, other = lado === 0 ? b : a; return `<div class="s${mine > other ? " ganhou" : ""}">${mine}</div>`; }).join("")}</div>`;
+    const lig = data.atividades.find((a) => a.partida === id);
+    const cal = lig ? calName(calOf(lig)) : "";
+    const tempo = lig && lig.minutos ? fmtMin(Number(lig.minutos)) : "";
+    const info = [["Data", d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} · ${SEMANA[d.getDay()].slice(0, 3)}` : ""], ["Esporte", esporte], ["Quadra", courtOf(r)], ["Modalidade", r.modalidade], ["Placar em sets", r.sets], duplas && r.parceiro ? ["Parceiro", r.parceiro] : null, cal ? ["No calendário", cal] : null, tempo ? ["Tempo de jogo", tempo] : null].filter(Boolean);
+    const pod = podiumOf(r);
+    let i = 0; const sec = (h, inner) => `<section class="md-sec md-in" style="--i:${i++}">${h ? `<h4>${h}</h4>` : ""}${inner}</section>`;
+    const h2h = duplas
+      ? opps.map((n) => h2hContra(n, esporte, id)).join("") + (r.parceiro ? h2hCom(r.parceiro, esporte, id) : "")
+      : opps.length ? h2hContra(opps[0], esporte, id) : "";
+    $("mdBody").innerHTML = `
+      <div class="md-hero${r.foto ? " com-foto" : ""}" id="mdHero">${r.foto ? `<img src="${esc(r.foto)}" alt="Foto da partida">` : ""}
+        <div class="md-hero-txt">
+          <div class="md-tags"><span class="md-tag res-${r.resultado}">${r.resultado === "V" ? "Vitória" : "Derrota"}</span><span class="md-tag">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${pod ? `<span class="md-tag">${pod === "campeao" ? "🏆 Campeão" : "🥈 Vice"}</span>` : ""}<span class="md-tag">${esc(esporte)}</span></div>
+          <h3 class="md-title" id="mdTitle"><small>${duplas ? "Duplas" : "Simples"} · ${esc(quando)}</small>vs ${eles}</h3>
+        </div>
+      </div>
+      <div class="md-body">
+        ${sec("Placar", `<div class="md-board">${linha(eu, r.resultado === "V", 0)}${linha(eles, r.resultado === "D", 1)}</div>`)}
+        ${sec("Dados da partida", `<div class="md-grid">${info.map(([k, v]) => `<div class="md-info"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>`)}
+        ${r.obs ? sec("Observação", `<div class="md-obs">${esc(r.obs)}</div>`) : ""}
+        ${h2h ? sec(duplas ? "Confronto com a dupla" : "Confronto direto (H2H)", `<div class="md-h2h">${h2h}</div>`) : ""}
+        ${canWrite ? sec("", `<div class="md-acoes"><button type="button" id="mdEditar">Editar partida</button><button type="button" class="ghost" id="mdH2H">Ver no H2H</button></div>`) : ""}
+      </div>`;
+    $("matchBg").hidden = false;
+    $("matchBg").querySelector(".sheet").scrollTop = 0;
+  }
+  function fecharPartida() { $("matchBg").hidden = true; mdAtual = null; }
+  $("mdClose").addEventListener("click", fecharPartida);
+  $("matchBg").addEventListener("click", (e) => {
+    if (e.target === $("matchBg")) { fecharPartida(); return; }
+    const hero = e.target.closest("#mdHero.com-foto"); if (hero) { hero.classList.toggle("zoom"); return; }
+    if (e.target.closest("#mdEditar")) { const id = mdAtual; fecharPartida(); if (!$("h2hBg").hidden) closeH2H(); editarPartida(id); return; }
+    if (e.target.closest("#mdH2H")) {
+      const r = data.tenis.find((x) => x.id === mdAtual); fecharPartida(); if (!r) return;
+      if (!$("allBg").hidden) $("allBg").hidden = true;
+      if (sportOf(r) !== curSport || allSports) { allSports = false; curSport = sportOf(r); try { localStorage.setItem("zhen_esporte", curSport); localStorage.setItem("zhen_todos", "0"); } catch {} renderTennis(); }
+      $("hSearch").value = ""; openH2H(r.adversario);
+    }
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("matchBg").hidden) { e.stopImmediatePropagation(); fecharPartida(); } }, true);
+  // tocar numa partida (fora dos botões) abre os detalhes
+  ["tList", "allList", "hMatches"].forEach((lid) => $(lid).addEventListener("click", (e) => {
+    if (e.target.closest("button, a, input, .actions, .obs-clip.aberta, .t-acc-head")) return;
+    const li = e.target.closest(".match[data-id]"); if (!li) return;
+    abrirPartida(li.dataset.id);
+  }));
+
   /* ---------- Modal open/close (transitions.dev): abre crescendo, fecha encolhendo ---------- */
   (function modalTransitions() {
     const nativo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden");
     const closeMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--modal-close-dur")) || 150;
     const semMovimento = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ["allBg", "h2hBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
+    ["allBg", "h2hBg", "matchBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
       el.classList.add("t-modal-bg");
       el.querySelectorAll(":scope > .sheet, :scope > .authcard").forEach((c) => c.classList.add("t-modal"));
       // o resto do site continua usando el.hidden; aqui o "esconder" espera a animação de fechar terminar
