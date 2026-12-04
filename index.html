@@ -1521,6 +1521,24 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 @media (prefers-reduced-motion: reduce) { .mdet .md-in { animation: none !important; } }
 /* ===== fim dos detalhes da partida ===== */
 
+/* ===== Nomes já usados: seta no campo abre a lista ===== */
+.ncombo { position: relative; min-width: 0; }
+.ncombo > input { padding-right: 44px; }
+.ncombo-seta { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; display: grid; place-items: center;
+  border-radius: 8px; background: transparent; color: var(--red); border: 0; cursor: pointer; }
+.ncombo-seta:hover { background: rgba(255, 255, 255, .07); filter: none; }
+.ncombo-seta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 250ms var(--dropdown-ease); }
+.ncombo.open .ncombo-seta svg { transform: scaleY(-1); }
+.ncombo-menu { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 80; max-height: 260px; overflow: auto; overscroll-behavior: contain; padding: 6px;
+  display: grid; gap: 2px; background: #0b0b0e; border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 26px 60px -18px rgba(0, 0, 0, .95); }
+.ncombo-menu .nopt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 9px; cursor: pointer;
+  color: var(--ink-2); font-weight: 600; font-size: .93rem; outline: none; user-select: none; -webkit-user-select: none; }
+.ncombo-menu .nopt:hover, .ncombo-menu .nopt.ativo { background: rgba(255, 255, 255, .07); color: var(--fg); }
+.ncombo-menu .nopt small { font-size: .72rem; font-weight: 600; color: var(--ink-3); flex: none; }
+.ncombo-menu .nvazio { padding: 10px 12px; font-size: .85rem; color: var(--ink-3); }
+.ncombo-menu .nhead { padding: 6px 12px 4px; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+/* ===== fim dos nomes já usados ===== */
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -3957,6 +3975,64 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const li = e.target.closest(".match[data-id]"); if (!li) return;
     abrirPartida(li.dataset.id);
   }));
+
+  /* ---------- Nomes já usados (adversários e parceiros): seta no campo abre a lista ---------- */
+  (function nomesUsados() {
+    const SETA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+    // nomes de todas as partidas, os do esporte atual primeiro, depois os mais usados
+    function lista() {
+      const cont = new Map();
+      for (const r of data.tenis) for (const n of [r.adversario, r.adversario2, r.parceiro]) {
+        const nome = (n || "").trim(); if (!nome) continue;
+        const k = norm(nome); const c = cont.get(k) || { nome, total: 0, aqui: 0, ultima: "" };
+        c.total++; if (sportOf(r) === curSport) c.aqui++; if ((r.data || "") > c.ultima) c.ultima = r.data || "";
+        cont.set(k, c);
+      }
+      return [...cont.values()].sort((a, b) => (b.aqui > 0) - (a.aqui > 0) || b.total - a.total || b.ultima.localeCompare(a.ultima) || a.nome.localeCompare(b.nome, "pt"));
+    }
+    let aberto = null;
+    document.addEventListener("pointerdown", (e) => { if (aberto && !aberto.wrap.contains(e.target)) aberto.fecha(); });
+    ["tOpp", "tOpp2", "tPartner"].map((id) => $(id)).filter(Boolean).forEach((inp) => {
+      const wrap = document.createElement("div"); wrap.className = "ncombo";
+      inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+      inp.setAttribute("autocomplete", "off"); inp.setAttribute("aria-autocomplete", "list");
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "ncombo-seta"; btn.tabIndex = -1;
+      btn.setAttribute("aria-label", "Escolher um nome já usado"); btn.innerHTML = SETA;
+      const menu = document.createElement("div"); menu.className = "ncombo-menu t-dropdown"; menu.hidden = true; menu.setAttribute("role", "listbox");
+      wrap.append(btn, menu);
+      let ativo = -1, itens = [];
+      function monta() {
+        const q = norm(inp.value);
+        const todos = lista().filter((c) => !q || norm(c.nome).includes(q));
+        itens = todos.slice(0, 40);
+        menu.innerHTML = itens.length
+          ? `<div class="nhead">Nomes já usados</div>` + itens.map((c, i) => `<div class="nopt${i === ativo ? " ativo" : ""}" role="option" data-i="${i}"><span>${esc(c.nome)}</span><small>${c.total} partida${c.total > 1 ? "s" : ""}</small></div>`).join("")
+          : `<div class="nvazio">${data.tenis.length ? "Nenhum nome parecido. É só escrever um novo." : "Os nomes aparecem aqui depois da primeira partida."}</div>`;
+      }
+      const api = { wrap, fecha };
+      function abre() { if (aberto && aberto !== api) aberto.fecha(); ativo = -1; monta(); dropdownOpen(menu); wrap.classList.add("open"); aberto = api; }
+      function fecha() { if (aberto === api) aberto = null; dropdownClose(menu); wrap.classList.remove("open"); }
+      function escolhe(i) {
+        const c = itens[i]; if (!c) return;
+        inp.value = c.nome; inp.dispatchEvent(new Event("input", { bubbles: true }));
+        fecha(); inp.focus({ preventScroll: true });
+      }
+      btn.addEventListener("click", () => { if (wrap.classList.contains("open")) fecha(); else { abre(); inp.focus({ preventScroll: true }); } });
+      menu.addEventListener("pointerdown", (e) => e.preventDefault());   // não tira o foco do campo
+      menu.addEventListener("click", (e) => { const o = e.target.closest(".nopt"); if (o) escolhe(+o.dataset.i); });
+      inp.addEventListener("input", () => { if (wrap.classList.contains("open")) { ativo = -1; monta(); } });
+      inp.addEventListener("keydown", (e) => {
+        const open = wrap.classList.contains("open");
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault(); if (!open) { abre(); return; }
+          ativo = Math.max(0, Math.min(itens.length - 1, ativo + (e.key === "ArrowDown" ? 1 : -1))); monta();
+          const el = menu.querySelector(".nopt.ativo"); if (el) el.scrollIntoView({ block: "nearest" });
+        } else if (e.key === "Enter" && open && ativo >= 0) { e.preventDefault(); escolhe(ativo); }
+        else if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); fecha(); }
+        else if (e.key === "Tab" && open) fecha();
+      });
+    });
+  })();
 
   /* ---------- Modal open/close (transitions.dev): abre crescendo, fecha encolhendo ---------- */
   (function modalTransitions() {
