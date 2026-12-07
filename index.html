@@ -1545,6 +1545,17 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .frac .fsl { align-self: center; width: 2px; height: 1.05em; margin: 0 .2em 0 .24em; border-radius: 2px; background: currentColor; opacity: .35; transform: rotate(22deg); }
 .frac .ft { align-self: flex-end; font-size: .52em; color: var(--ink-2); margin-bottom: -.08em; }
 
+/* H2H: quadros como os anéis olímpicos — 3 em cima e 2 embaixo, no meio */
+#hStats { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+#hStats > .stat { grid-column: span 2; min-width: 0; }
+#hStats > .stat:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
+#hStats > .stat:nth-child(5):last-child { grid-column: 4 / span 2; }
+#hStats > .stat:nth-child(4):last-child { grid-column: 3 / span 2; }
+#hStats .label { overflow-wrap: normal; word-break: normal; hyphens: none; }
+#hStats .lbl-sm { display: none; }
+@media (max-width: 520px) { #hStats .label { font-size: .6rem; letter-spacing: .05em; } #hStats { gap: 6px; } #hStats > .stat { padding-left: 11px; padding-right: 8px; }
+  #hStats .lbl-lg { display: none; } #hStats .lbl-sm { display: inline; } }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -2925,7 +2936,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("hStats").innerHTML = `
       <div class="stat win"><span class="label">Vitórias contra${modTxt}</span><b>${vc}</b></div>
       <div class="stat"><span class="label">Derrotas contra${modTxt}</span><b>${dc}</b></div>
-      <div class="stat"><span class="label">Aproveitamento</span><b>${pctOf(vc, dc)}</b></div>
+      <div class="stat"><span class="label"><span class="lbl-lg">Aproveitamento</span><span class="lbl-sm">Aproveit.</span></span><b>${pctOf(vc, dc)}</b></div>
       ${com.length ? `<div class="stat"><span class="label">Juntos nas duplas</span><b>${vp}V ${dp}D</b></div>` : ""}
       ${(() => { const base = contra.length ? contra : com, g = gamesSets(base), rel = contra.length ? " contra" : " juntos";
         return base.length ? `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos${rel}</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos${rel}</span><b>${fracHTML(g.sw, g.st)}</b></div>` : ""; })()}`;
