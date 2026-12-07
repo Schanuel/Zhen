@@ -1539,6 +1539,12 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .ncombo-menu .nhead { padding: 6px 12px 4px; font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 /* ===== fim dos nomes já usados ===== */
 
+/* games e sets: vencidos grande / total menor, com barra na diagonal */
+.frac { display: inline-flex; align-items: flex-start; line-height: 1; white-space: nowrap; }
+.frac .fw { font-size: 1em; }
+.frac .fsl { align-self: center; width: 2px; height: 1.05em; margin: 0 .2em 0 .24em; border-radius: 2px; background: currentColor; opacity: .35; transform: rotate(22deg); }
+.frac .ft { align-self: flex-end; font-size: .52em; color: var(--ink-2); margin-bottom: -.08em; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -1705,6 +1711,8 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       <div class="stat"><span class="label">Vitórias</span><b id="tWins">0</b></div>
       <div class="stat"><span class="label">Derrotas</span><b id="tLoss">0</b></div>
       <div class="stat"><span class="label">Aproveitamento</span><b id="tPct">–</b></div>
+      <div class="stat"><span class="label" id="tGamesLbl">Games vencidos</span><b id="tGames">–</b></div>
+      <div class="stat"><span class="label">Sets vencidos</span><b id="tSets">–</b></div>
     </div>
     <div style="display:grid;gap:8px">
       <span class="label">Últimas 10 (mais recente à esquerda)</span>
@@ -2918,7 +2926,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       <div class="stat win"><span class="label">Vitórias contra${modTxt}</span><b>${vc}</b></div>
       <div class="stat"><span class="label">Derrotas contra${modTxt}</span><b>${dc}</b></div>
       <div class="stat"><span class="label">Aproveitamento</span><b>${pctOf(vc, dc)}</b></div>
-      ${com.length ? `<div class="stat"><span class="label">Juntos nas duplas</span><b>${vp}V ${dp}D</b></div>` : ""}`;
+      ${com.length ? `<div class="stat"><span class="label">Juntos nas duplas</span><b>${vp}V ${dp}D</b></div>` : ""}
+      ${(() => { const base = contra.length ? contra : com, g = gamesSets(base), rel = contra.length ? " contra" : " juntos";
+        return base.length ? `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos${rel}</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos${rel}</span><b>${fracHTML(g.sw, g.st)}</b></div>` : ""; })()}`;
     const all = [...contra.map((r) => ({ r, rel: "contra" })), ...com.map((r) => ({ r, rel: "com" }))]
       .sort((a, b) => (b.r.data || "").localeCompare(a.r.data || "") || (b.r.criado || 0) - (a.r.criado || 0));
     $("hMatches").innerHTML = all.length ? all.map(({ r, rel }) => {
@@ -3049,6 +3059,29 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     if (okAct && canWrite) sendToCalendar(calId, day, actId);
   });
 
+  // games e sets vencidos (no tênis de mesa, badminton, squash e pickleball o placar é em pontos)
+  const ESPORTES_PONTOS = ["tênis de mesa", "pingue-pongue", "badminton", "squash", "pickleball"];
+  const porPontos = (r) => ESPORTES_PONTOS.includes(sportOf(r).toLowerCase());
+  function gamesSets(rows) {
+    // só esportes de pontos -> o primeiro quadro vira "pontos"; misturado, os de pontos ficam fora da conta de games
+    const soPontos = rows.length > 0 && rows.every(porPontos);
+    let gw = 0, gt = 0, sw = 0, st = 0;
+    for (const r of rows) {
+      const sets = parseScore(r.placar).sets, pontos = porPontos(r);
+      sets.forEach(([a, b], i) => {
+        if (a === b) return;
+        st++; if (a > b) sw++;
+        if (pontos && !soPontos) return;
+        // super tie-break (ex.: 10-7 no último set) vale 1 game para quem venceu
+        if (!pontos && sets.length >= 2 && i === sets.length - 1 && Math.max(a, b) >= 10) { gt++; if (a > b) gw++; return; }
+        gw += a; gt += a + b;
+      });
+    }
+    return { gw, gt, sw, st, pontos: soPontos };
+  }
+  // número vencido grande, barra na diagonal e o total menor embaixo
+  const fracHTML = (v, t) => t ? `<span class="frac" aria-label="${v} de ${t}"><span class="fw">${v}</span><span class="fsl" aria-hidden="true"></span><span class="ft">${t}</span></span>` : "–";
+
   function renderTennis() {
     renderSportPick();
     $("tAllSports").setAttribute("aria-pressed", allSports);
@@ -3069,6 +3102,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("tWins").textContent = wins;
     $("tLoss").textContent = loss;
     $("tPct").textContent = rows.length ? `${Math.round((wins / rows.length) * 100)}%` : "–";
+    const gs = gamesSets(rows);
+    $("tGamesLbl").textContent = gs.pontos ? "Pontos vencidos" : "Games vencidos";
+    $("tGames").innerHTML = fracHTML(gs.gw, gs.gt); $("tSets").innerHTML = fracHTML(gs.sw, gs.st);
     $("tForm").innerHTML = rows.length
       ? rows.slice(0, 10).map((r) => `<span class="dot ${r.resultado}" title="${esc(r.data)} vs ${esc(r.adversario)}${r.adversario2 ? " e " + esc(r.adversario2) : ""}">${r.resultado}</span>`).join("")
       : `<span class="hint">Sem partidas ainda.</span>`;
