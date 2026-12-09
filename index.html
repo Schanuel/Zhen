@@ -1564,6 +1564,50 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .md-tag.res-E { background: rgba(255, 255, 255, .12); border-style: dashed; }
 .md-forma i.E { border-style: dashed; }
 
+/* ===== H2H em barras: uma embaixo da outra, nome à esquerda e número à direita ===== */
+#hStats { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; }
+#hStats > .stat { grid-column: auto !important; display: flex !important; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 0 !important; padding: 11px 16px !important; border-radius: 12px; }
+#hStats > .stat .label { margin: 0; font-size: .72rem !important; letter-spacing: .08em !important; }
+#hStats > .stat b { font-size: 1.35rem !important; line-height: 1; flex: none; }
+#hStats .lbl-lg { display: inline !important; } #hStats .lbl-sm { display: none !important; }
+#hStats .frac .ft { font-size: .62em; }
+/* ===== fim do H2H em barras ===== */
+
+.h2hsub { font-family: var(--font-body); font-size: .5em; font-weight: 600; color: var(--ink-3); margin-left: 4px; letter-spacing: 0; }
+.hverjogos { width: 100%; padding: 12px 16px; border-radius: 12px; background: transparent; color: var(--fg); border: 1px solid var(--line-2); font-weight: 700; font-size: .9rem; }
+.hverjogos:hover { border-color: var(--red-soft); filter: none; }
+#hStats > .stat .label { text-align: left; }
+
+/* coluna das partidas: título, bolinhas, botão e lista */
+.rescol-list .listhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rescol-list .dotshint { font-size: .72rem; color: var(--ink-3); }
+.rescol-list > .allbtn { justify-self: start; }
+
+/* botões Suas estatísticas e H2H */
+.resbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.resbtn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 14px; border-radius: 14px;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line-2); font-weight: 700; font-size: .95rem; }
+.resbtn:hover { border-color: var(--red); background: var(--red-tint); filter: none; }
+.resbtn svg { width: 19px; height: 19px; fill: none; stroke: var(--red); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.resbtn.h2h span { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; letter-spacing: .08em; }
+.resbtn span { white-space: nowrap; } .resbtn .rb-sm { display: none; }
+@media (max-width: 520px) { .resbtn .rb-lg { display: none; } .resbtn .rb-sm { display: inline; } }
+.sheet.statsheet { max-width: 560px; }
+#statsBg .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+
+/* Suas estatísticas em barras (igual ao H2H) */
+#statsBg .stats { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: visible; }
+#statsBg .stats > .stat { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; min-height: 0 !important;
+  padding: 11px 16px !important; border-radius: 12px !important; border: 1px solid var(--line) !important; background: var(--surface-2, rgba(255,255,255,.04)); }
+#statsBg .stats > .stat[hidden] { display: none !important; }
+#statsBg .stats > .stat .label { margin: 0; font-size: .72rem !important; letter-spacing: .08em !important; text-align: left; }
+#statsBg .stats > .stat b { font-size: 1.35rem !important; line-height: 1; flex: none; color: var(--fg); }
+#statsBg .stats > .stat.win b { color: var(--red); }
+#statsBg .stats .firerow { display: inline-flex; align-items: center; gap: 6px; }
+#statsBg .stats .frac .ft { font-size: .62em; }
+#statsBg .stats #tFire .flsvg { width: 26px; height: 29px; }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -1725,19 +1769,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     </div>
     <div class="resgrid">
     <div class="rescol">
-    <div class="stats">
-      <div class="stat"><span class="label">Partidas</span><span class="firerow"><b id="tTotal">0</b><span class="fire" id="tFire" hidden></span></span></div>
-      <div class="stat"><span class="label">Vitórias</span><b id="tWins">0</b></div>
-      <div class="stat"><span class="label">Derrotas</span><b id="tLoss">0</b></div>
-      <div class="stat"><span class="label">% de vitórias</span><b id="tPct">–</b></div>
-      <div class="stat"><span class="label">% de derrotas</span><b id="tPctD">–</b></div>
-      <div class="stat" id="tEmpBox"><span class="label">Empates</span><b id="tEmp">0</b></div>
-      <div class="stat"><span class="label" id="tGamesLbl">Games vencidos</span><b id="tGames">–</b></div>
-      <div class="stat"><span class="label">Sets vencidos</span><b id="tSets">–</b></div>
-    </div>
-    <div style="display:grid;gap:8px">
-      <span class="label">Últimas 10 (mais recente à esquerda)</span>
-      <div class="form-dots" id="tForm"></div>
+    <div class="resbtns">
+      <button type="button" class="resbtn" id="statsOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="rb-lg">Suas estatísticas</span><span class="rb-sm">Estatísticas</span></button>
+      <button type="button" class="resbtn h2h" id="h2hOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="16" r="3.2"/><path d="M3 20c.6-2.8 2.7-4.4 5-4.4M21 4c-.6 2.8-2.7 4.4-5 4.4"/></svg><span>H2H</span></button>
     </div>
     <form class="row tform" id="tForm2" autocomplete="off">
       <div class="fgroup">
@@ -1817,15 +1851,16 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         <button type="submit" id="tSubmit">Salvar partida</button>
         <button type="button" class="ghost" id="tEditCancel" hidden>Cancelar edição</button>
         <span class="hint" id="tPreview"></span>
-        <button type="button" class="h2hbtn" id="h2hOpen">H2H</button>
       </div>
     </form>
     </div>
     <div class="rescol rescol-list">
       <div class="listhead">
         <span class="label" id="tListTitle">Últimas 10 partidas</span>
-        <button type="button" class="allbtn" id="allOpen">Ver todas as partidas <span id="allCount"></span><b aria-hidden="true">→</b></button>
+        <small class="dotshint">mais recente à esquerda</small>
       </div>
+      <div class="form-dots" id="tForm"></div>
+      <button type="button" class="allbtn" id="allOpen">Ver todas as partidas <span id="allCount"></span><b aria-hidden="true">→</b></button>
       <ul class="list" id="tList"></ul>
     </div>
     </div>
@@ -1894,12 +1929,35 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       <button type="button" class="ghost hback" id="hBack">‹ Todas as pessoas</button>
       <div class="hname" id="hName"></div>
       <div class="hstats" id="hStats"></div>
-      <ul class="list" id="hMatches"></ul>
+      <button type="button" class="hverjogos" id="hVerJogos" aria-controls="hMatches" aria-expanded="false" hidden>Ver todos os jogos</button>
+      <ul class="list" id="hMatches" hidden></ul>
     </div>
   </div>
 </div>
 
 <!-- Janela do dia -->
+<div class="sheet-bg" id="statsBg" hidden>
+  <div class="sheet statsheet" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+    <div class="sheet-head">
+      <div><h3 id="statsTitle">Suas estatísticas</h3><div class="total" id="statsSub"></div></div>
+      <button type="button" class="close" id="statsClose" aria-label="Fechar">×</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span class="label">Partidas</span><span class="firerow"><b id="tTotal">0</b><span class="fire" id="tFire" hidden></span></span></div>
+      <div class="stat win"><span class="label">Vitórias</span><b id="tWins">0</b></div>
+      <div class="stat"><span class="label">Derrotas</span><b id="tLoss">0</b></div>
+      <div class="stat" id="tEmpBox" hidden><span class="label">Empates</span><b id="tEmp">0</b></div>
+      <div class="stat win"><span class="label">% de vitórias</span><b id="tPct">–</b></div>
+      <div class="stat"><span class="label">% de derrotas</span><b id="tPctD">–</b></div>
+      <div class="stat" id="tPctEBox" hidden><span class="label">% de empates</span><b id="tPctE">–</b></div>
+      <div class="stat win" id="t1SetBox" hidden><span class="label">% de vitórias quando ganha o 1º set</span><b id="t1Set">–</b></div>
+      <div class="stat"><span class="label" id="tGamesLbl">Games vencidos</span><b id="tGames">–</b></div>
+      <div class="stat win"><span class="label" id="tGamesPctLbl">% de games vencidos</span><b id="tGamesPct">–</b></div>
+      <div class="stat"><span class="label">Sets vencidos</span><b id="tSets">–</b></div>
+      <div class="stat win"><span class="label">% de sets vencidos</span><b id="tSetsPct">–</b></div>
+    </div>
+  </div>
+</div>
 <div class="sheet-bg" id="matchBg" hidden>
   <div class="sheet mdet" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
     <button type="button" class="close mdet-close" id="mdClose" aria-label="Fechar">×</button>
@@ -2956,9 +3014,13 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       ${ec ? `<div class="stat"><span class="label">Empates contra${modTxt}</span><b>${ec}</b></div>` : ""}
       <div class="stat win"><span class="label">% de vitórias</span><b>${pctDe(vc, contra.length)}</b></div>
       <div class="stat"><span class="label">% de derrotas</span><b>${pctDe(dc, contra.length)}</b></div>
-      ${com.length ? `<div class="stat"><span class="label">Juntos nas duplas</span><b>${vp}V ${dp}D${ep ? ` ${ep}E` : ""}</b></div>` : ""}
-      ${(() => { const base = contra.length ? contra : com, g = gamesSets(base), rel = contra.length ? " contra" : " juntos";
-        return base.length ? `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos${rel}</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos${rel}</span><b>${fracHTML(g.sw, g.st)}</b></div>` : ""; })()}`;
+      ${ec ? `<div class="stat"><span class="label">% de empates</span><b>${pctDe(ec, contra.length)}</b></div>` : ""}
+      ${(() => { const p = primeiroSet(contra); return p.t ? `<div class="stat win"><span class="label">% de vitórias quando ganha o 1º set</span><b>${pctDe(p.v, p.t)} <small class="h2hsub">${p.v} de ${p.t}</small></b></div>` : ""; })()}
+      ${(() => { if (!contra.length) return ""; const g = gamesSets(contra);
+        return `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos jogando contra</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat win"><span class="label">% de ${g.pontos ? "pontos" : "games"} vencidos jogando contra</span><b>${pctDe(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos jogando contra</span><b>${fracHTML(g.sw, g.st)}</b></div><div class="stat win"><span class="label">% de sets vencidos jogando contra</span><b>${pctDe(g.sw, g.st)}</b></div>`; })()}
+      ${com.length ? `<div class="stat win"><span class="label">Vitórias juntos nas duplas</span><b>${vp}</b></div><div class="stat"><span class="label">Derrotas juntos nas duplas</span><b>${dp}</b></div>${ep ? `<div class="stat"><span class="label">Empates juntos nas duplas</span><b>${ep}</b></div>` : ""}<div class="stat win"><span class="label">% de vitórias juntos</span><b>${pctDe(vp, com.length)}</b></div><div class="stat"><span class="label">% de derrotas juntos</span><b>${pctDe(dp, com.length)}</b></div>${ep ? `<div class="stat"><span class="label">% de empates juntos</span><b>${pctDe(ep, com.length)}</b></div>` : ""}` : ""}
+      ${(() => { if (!com.length) return ""; const g = gamesSets(com);
+        return `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos jogando juntos</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat win"><span class="label">% de ${g.pontos ? "pontos" : "games"} vencidos jogando juntos</span><b>${pctDe(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos jogando juntos</span><b>${fracHTML(g.sw, g.st)}</b></div><div class="stat win"><span class="label">% de sets vencidos jogando juntos</span><b>${pctDe(g.sw, g.st)}</b></div>`; })()}`;
     const all = [...contra.map((r) => ({ r, rel: "contra" })), ...com.map((r) => ({ r, rel: "com" }))]
       .sort((a, b) => (b.r.data || "").localeCompare(a.r.data || "") || (b.r.criado || 0) - (a.r.criado || 0));
     $("hMatches").innerHTML = all.length ? all.map(({ r, rel }) => {
@@ -2972,6 +3034,22 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         <div class="score">${esc(r.placar)}<small>sets ${esc(r.sets)}</small></div>
       </li>`;
     }).join("") : `<div class="empty">Sem partidas${modTxt} com essa pessoa.</div>`;
+    if (h2hJogosDe !== h2hPerson) { h2hJogosDe = h2hPerson; h2hJogosAbertos = false; }
+    $("hMatches").hidden = !h2hJogosAbertos;
+    $("hVerJogos").hidden = !all.length;
+    $("hVerJogos").textContent = h2hJogosAbertos ? "Esconder os jogos" : `Ver todos os jogos (${all.length})`;
+    $("hVerJogos").setAttribute("aria-expanded", String(h2hJogosAbertos));
+  }
+  let h2hJogosAbertos = false, h2hJogosDe = null;
+  $("hVerJogos").addEventListener("click", () => {
+    h2hJogosAbertos = !h2hJogosAbertos; renderH2H();
+    if (h2hJogosAbertos) setTimeout(() => $("hMatches").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  });
+  // partidas em que a pessoa ganhou o 1º set, e quantas delas terminaram em vitória
+  function primeiroSet(rows) {
+    let t = 0, v = 0;
+    for (const r of rows) { const s1 = parseScore(r.placar).sets[0]; if (!s1 || s1[0] <= s1[1]) continue; t++; if (r.resultado === "V") v++; }
+    return { t, v };
   }
   function openH2H(person) {
     h2hPerson = person || null;
@@ -2979,6 +3057,12 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     renderH2H();
     setTimeout(() => (h2hPerson ? $("hBack") : $("hSearch")).focus({ preventScroll: true }), 30);
   }
+  function openStats() { $("statsSub").textContent = allSports ? "Todos os esportes" : curSport; $("statsBg").hidden = false; }
+  function closeStats() { $("statsBg").hidden = true; $("statsOpen").focus({ preventScroll: true }); }
+  $("statsOpen").addEventListener("click", openStats);
+  $("statsClose").addEventListener("click", closeStats);
+  $("statsBg").addEventListener("click", (e) => { if (e.target === $("statsBg")) closeStats(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("statsBg").hidden) closeStats(); });
   function closeH2H() { $("h2hBg").hidden = true; h2hPerson = null; $("h2hOpen").focus({ preventScroll: true }); }
   $("h2hOpen").addEventListener("click", () => { $("hSearch").value = ""; openH2H(); });
   $("h2hClose").addEventListener("click", closeH2H);
@@ -3135,9 +3219,14 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("tPctD").textContent = pctDe(loss, rows.length);
     const emp = rows.length - wins - loss;
     $("tEmp").textContent = emp;
+    $("tEmpBox").hidden = $("tPctEBox").hidden = !emp; $("tPctE").textContent = pctDe(emp, rows.length);
+    const p1 = primeiroSet(rows);
+    $("t1SetBox").hidden = !p1.t; $("t1Set").innerHTML = `${pctDe(p1.v, p1.t)} <small class="h2hsub">${p1.v} de ${p1.t}</small>`;
     const gs = gamesSets(rows);
-    $("tGamesLbl").textContent = gs.pontos ? "Pontos vencidos" : "Games vencidos";
+    $("tGamesLbl").textContent = (gs.pontos ? "Pontos" : "Games") + " vencidos";
+    $("tGamesPctLbl").textContent = `% de ${gs.pontos ? "pontos" : "games"} vencidos`;
     $("tGames").innerHTML = fracHTML(gs.gw, gs.gt); $("tSets").innerHTML = fracHTML(gs.sw, gs.st);
+    $("tGamesPct").textContent = pctDe(gs.gw, gs.gt); $("tSetsPct").textContent = pctDe(gs.sw, gs.st);
     $("tForm").innerHTML = rows.length
       ? rows.slice(0, 10).map((r) => `<span class="dot ${r.resultado}" title="${esc(r.data)} vs ${esc(r.adversario)}${r.adversario2 ? " e " + esc(r.adversario2) : ""}">${r.resultado}</span>`).join("")
       : `<span class="hint">Sem partidas ainda.</span>`;
@@ -4106,7 +4195,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const nativo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden");
     const closeMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--modal-close-dur")) || 150;
     const semMovimento = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ["allBg", "h2hBg", "matchBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
+    ["allBg", "h2hBg", "matchBg", "statsBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
       el.classList.add("t-modal-bg");
       el.querySelectorAll(":scope > .sheet, :scope > .authcard").forEach((c) => c.classList.add("t-modal"));
       // o resto do site continua usando el.hidden; aqui o "esconder" espera a animação de fechar terminar
