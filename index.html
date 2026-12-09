@@ -1502,7 +1502,8 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .md-h2h-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .md-h2h-top b { font-size: 1rem; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .md-h2h-top small { font-size: .72rem; color: var(--ink-3); font-weight: 600; }
-.md-h2h-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.md-h2h-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.md-emp { font-size: .74rem; color: var(--ink-3); font-weight: 600; margin-top: -4px; }
 .md-h2h-nums div { text-align: center; padding: 8px 4px; border-radius: 10px; background: rgba(0, 0, 0, .25); }
 .md-h2h-nums strong { display: block; font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; line-height: 1; color: #fff; }
 .md-h2h-nums div:first-child strong { color: var(--red); }
@@ -1551,10 +1552,17 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 #hStats > .stat:nth-child(4):nth-last-child(2) { grid-column: 2 / span 2; }
 #hStats > .stat:nth-child(5):last-child { grid-column: 4 / span 2; }
 #hStats > .stat:nth-child(4):last-child { grid-column: 3 / span 2; }
+#hStats > .stat:nth-child(7):last-child { grid-column: 3 / span 2; }
 #hStats .label { overflow-wrap: normal; word-break: normal; hyphens: none; }
 #hStats .lbl-sm { display: none; }
 @media (max-width: 520px) { #hStats .label { font-size: .6rem; letter-spacing: .05em; } #hStats { gap: 6px; } #hStats > .stat { padding-left: 11px; padding-right: 8px; }
   #hStats .lbl-lg { display: none; } #hStats .lbl-sm { display: inline; } }
+
+/* empate: E com contorno tracejado */
+.dot.E, body .dot.E { background: transparent !important; border: 2px dashed rgba(255, 255, 255, .45) !important; color: var(--ink-2) !important; }
+.match .res.E, body .match .res.E { background: transparent !important; border: 2px dashed rgba(255, 255, 255, .45) !important; color: var(--ink-2) !important; }
+.md-tag.res-E { background: rgba(255, 255, 255, .12); border-style: dashed; }
+.md-forma i.E { border-style: dashed; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -1721,7 +1729,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       <div class="stat"><span class="label">Partidas</span><span class="firerow"><b id="tTotal">0</b><span class="fire" id="tFire" hidden></span></span></div>
       <div class="stat"><span class="label">Vitórias</span><b id="tWins">0</b></div>
       <div class="stat"><span class="label">Derrotas</span><b id="tLoss">0</b></div>
-      <div class="stat"><span class="label">Aproveitamento</span><b id="tPct">–</b></div>
+      <div class="stat"><span class="label">% de vitórias</span><b id="tPct">–</b></div>
+      <div class="stat"><span class="label">% de derrotas</span><b id="tPctD">–</b></div>
+      <div class="stat" id="tEmpBox"><span class="label">Empates</span><b id="tEmp">0</b></div>
       <div class="stat"><span class="label" id="tGamesLbl">Games vencidos</span><b id="tGames">–</b></div>
       <div class="stat"><span class="label">Sets vencidos</span><b id="tSets">–</b></div>
     </div>
@@ -2672,15 +2682,20 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 
   /* ---------- TÊNIS ---------- */
   $("tDate").value = iso(now);
+  const resNome = (x) => (x === "V" ? "Vitória" : x === "D" ? "Derrota" : x === "E" ? "Empate" : "");
+  // porcentagem de vitórias / derrotas sobre o total de partidas (empates contam no total)
+  const pctDe = (n, total) => (total ? `${Math.round((n / total) * 100)}%` : "–");
+  const contaVDE = (rows) => { let v = 0, d = 0, e = 0; for (const r of rows) { if (r.resultado === "V") v++; else if (r.resultado === "D") d++; else if (r.resultado === "E") e++; } return { v, d, e, t: rows.length }; };
+  const vdeTxt = (c) => `<b>${c.v}V</b> ${c.d}D${c.e ? ` ${c.e}E` : ""}`;
   function parseScore(s) {
     const sets = (s || "").trim().split(/\s+/).map((p) => p.split(/\s*[-x/]\s*/).map(Number)).filter((p) => p.length === 2 && p.every((n) => Number.isFinite(n)));
     let me = 0, op = 0;
     sets.forEach(([a, b]) => { if (a > b) me++; else if (b > a) op++; });
-    return { sets, me, op, result: me > op ? "V" : op > me ? "D" : "" };
+    return { sets, me, op, result: me > op ? "V" : op > me ? "D" : me > 0 ? "E" : "" };
   }
   $("tScore").addEventListener("input", () => {
     const p = parseScore($("tScore").value);
-    $("tPreview").textContent = p.result ? `${p.result === "V" ? "Vitória" : "Derrota"} por ${Math.max(p.me, p.op)} sets a ${Math.min(p.me, p.op)}` : (p.sets.length ? "Sets empatados: confira o placar" : "");
+    $("tPreview").textContent = p.result === "E" ? `Empate: ${p.me} set a ${p.op}` : p.result ? `${resNome(p.result)} por ${Math.max(p.me, p.op)} sets a ${Math.min(p.me, p.op)}` : (p.sets.length ? "Confira o placar" : "");
   });
   /* esporte escolhido e calendário onde a partida é lançada */
   const BASE_SPORTS = ["Tênis", "Beach tennis", "Padel", "Pickleball", "Squash", "Badminton", "Tênis de mesa"];
@@ -2771,7 +2786,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   $("tSportName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addSport(); } });
 
   // texto que a partida recebe no calendário (serve também para achar lançamentos antigos, sem vínculo)
-  const matchText = (r) => `${sportOf(r)}${r.modalidade === "Duplas" ? " (duplas)" : ""} vs ${[r.adversario, r.adversario2].filter(Boolean).join(" e ")} · ${r.resultado === "V" ? "Vitória" : "Derrota"} ${r.placar}`;
+  const matchText = (r) => `${sportOf(r)}${r.modalidade === "Duplas" ? " (duplas)" : ""} vs ${[r.adversario, r.adversario2].filter(Boolean).join(" e ")} · ${resNome(r.resultado)} ${r.placar}`;
   async function removeMatch(id) {
     const m = data.tenis.find((r) => r.id === id);
     const linked = m ? data.atividades.filter((a) => a.partida === id || (!a.partida && a.data === m.data && a.atividade === matchText(m))) : [];
@@ -2883,10 +2898,10 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       for (const n of names) {
         if (!norm(n)) continue;
         const k = norm(n);
-        if (!map.has(k)) map.set(k, { nome: n.trim(), v: 0, d: 0, last: "", simples: [0, 0], duplas: [0, 0] });
+        if (!map.has(k)) map.set(k, { nome: n.trim(), v: 0, d: 0, e: 0, last: "", simples: [0, 0, 0], duplas: [0, 0, 0] });
         const p = map.get(k);
-        if (r.resultado === "V") p.v++; else if (r.resultado === "D") p.d++;
-        p[modOf(r)][r.resultado === "V" ? 0 : 1]++;
+        if (r.resultado === "V") p.v++; else if (r.resultado === "D") p.d++; else if (r.resultado === "E") p.e++;
+        p[modOf(r)][r.resultado === "V" ? 0 : r.resultado === "D" ? 1 : 2]++;
         if ((r.data || "") > p.last) p.last = r.data || "";
       }
     }
@@ -2920,9 +2935,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         .sort((a, b) => (b.v + b.d) - (a.v + a.d) || b.last.localeCompare(a.last));
       $("hList").innerHTML = list.length ? list.map((p) => `
         <button type="button" class="hp" data-p="${esc(p.nome)}">
-          <span class="pn">${esc(p.nome)}<small>${p.v + p.d} partida${p.v + p.d > 1 ? "s" : ""}${h2hFilter === "com" ? " juntos" : ""} · última em ${brDate(p.last)}</small>${h2hFilter === "contra" && h2hMod === "todas" ? `<small class="split">${[["Simples", p.simples], ["Duplas", p.duplas]].filter(([, x]) => x[0] + x[1]).map(([n, x]) => `${n} ${x[0]}V ${x[1]}D`).join(" · ")}</small>` : ""}</span>
-          <span class="rec"><span class="w">${p.v}V</span> ${p.d}D</span>
-          <span class="pct">${pctOf(p.v, p.d)}</span>
+          <span class="pn">${esc(p.nome)}<small>${p.v + p.d + p.e} partida${p.v + p.d + p.e > 1 ? "s" : ""}${h2hFilter === "com" ? " juntos" : ""} · última em ${brDate(p.last)}</small>${h2hFilter === "contra" && h2hMod === "todas" ? `<small class="split">${[["Simples", p.simples], ["Duplas", p.duplas]].filter(([, x]) => x[0] + x[1] + x[2]).map(([n, x]) => `${n} ${x[0]}V ${x[1]}D${x[2] ? ` ${x[2]}E` : ""}`).join(" · ")}</small>` : ""}</span>
+          <span class="rec"><span class="w">${p.v}V</span> ${p.d}D${p.e ? ` ${p.e}E` : ""}</span>
+          <span class="pct" title="Vitórias">${pctDe(p.v, p.v + p.d + p.e)}</span>
         </button>`).join("")
         : `<div class="empty">${q ? `Ninguém encontrado com "${esc($("hSearch").value.trim())}".` : (h2hFilter === "com" ? "Nenhum parceiro de duplas registrado ainda." : `Nenhuma partida${modTxt} registrada ainda.`)}</div>`;
       return;
@@ -2930,14 +2945,18 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const k = norm(h2hPerson);
     const contra = sportMatches().filter((r) => (norm(r.adversario) === k || norm(r.adversario2) === k) && modOk(r) && surfOk(r) && kindOk(r));
     const com = h2hMod === "simples" ? [] : sportMatches().filter((r) => norm(r.parceiro) === k && surfOk(r) && kindOk(r));
-    const vc = contra.filter((r) => r.resultado === "V").length, dc = contra.length - vc;
-    const vp = com.filter((r) => r.resultado === "V").length, dp = com.length - vp;
+    const cc = contra.reduce((a, r) => (a[r.resultado] = (a[r.resultado] || 0) + 1, a), {});
+    const vc = cc.V || 0, dc = cc.D || 0, ec = cc.E || 0;
+    const cp = com.reduce((a, r) => (a[r.resultado] = (a[r.resultado] || 0) + 1, a), {});
+    const vp = cp.V || 0, dp = cp.D || 0, ep = cp.E || 0;
     $("hName").textContent = h2hPerson;
     $("hStats").innerHTML = `
       <div class="stat win"><span class="label">Vitórias contra${modTxt}</span><b>${vc}</b></div>
       <div class="stat"><span class="label">Derrotas contra${modTxt}</span><b>${dc}</b></div>
-      <div class="stat"><span class="label"><span class="lbl-lg">Aproveitamento</span><span class="lbl-sm">Aproveit.</span></span><b>${pctOf(vc, dc)}</b></div>
-      ${com.length ? `<div class="stat"><span class="label">Juntos nas duplas</span><b>${vp}V ${dp}D</b></div>` : ""}
+      ${ec ? `<div class="stat"><span class="label">Empates contra${modTxt}</span><b>${ec}</b></div>` : ""}
+      <div class="stat win"><span class="label">% de vitórias</span><b>${pctDe(vc, contra.length)}</b></div>
+      <div class="stat"><span class="label">% de derrotas</span><b>${pctDe(dc, contra.length)}</b></div>
+      ${com.length ? `<div class="stat"><span class="label">Juntos nas duplas</span><b>${vp}V ${dp}D${ep ? ` ${ep}E` : ""}</b></div>` : ""}
       ${(() => { const base = contra.length ? contra : com, g = gamesSets(base), rel = contra.length ? " contra" : " juntos";
         return base.length ? `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos${rel}</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos${rel}</span><b>${fracHTML(g.sw, g.st)}</b></div>` : ""; })()}`;
     const all = [...contra.map((r) => ({ r, rel: "contra" })), ...com.map((r) => ({ r, rel: "com" }))]
@@ -3034,7 +3053,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const calId = $("tCal").value;
     try { localStorage.setItem("zhen_cal_esporte_" + curSport, calId); } catch {}
     const opps = [$("tOpp").value.trim(), duplas ? $("tOpp2").value.trim() : ""].filter(Boolean).join(" e ");
-    const texto = `${curSport}${duplas ? " (duplas)" : ""} vs ${opps} · ${p.result === "V" ? "Vitória" : "Derrota"} ${p.sets.map(([a, b]) => `${a}-${b}`).join(" ")}`;
+    const texto = `${curSport}${duplas ? " (duplas)" : ""} vs ${opps} · ${resNome(p.result)} ${p.sets.map(([a, b]) => `${a}-${b}`).join(" ")}`;
     const day = $("tDate").value;
     const editando = editingMatch ? data.tenis.find((x) => x.id === editingMatch) : null;
     const matchId = editando ? editando.id : newId();
@@ -3112,7 +3131,10 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("tFire").setAttribute("aria-label", ws >= 2 ? `${ws} vitórias seguidas` : "");
     $("tWins").textContent = wins;
     $("tLoss").textContent = loss;
-    $("tPct").textContent = rows.length ? `${Math.round((wins / rows.length) * 100)}%` : "–";
+    $("tPct").textContent = pctDe(wins, rows.length);
+    $("tPctD").textContent = pctDe(loss, rows.length);
+    const emp = rows.length - wins - loss;
+    $("tEmp").textContent = emp;
     const gs = gamesSets(rows);
     $("tGamesLbl").textContent = gs.pontos ? "Pontos vencidos" : "Games vencidos";
     $("tGames").innerHTML = fracHTML(gs.gw, gs.gt); $("tSets").innerHTML = fracHTML(gs.sw, gs.st);
@@ -3134,7 +3156,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       const d = r.data ? parseISO(r.data) : null;
       const when = d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
       return `<li class="match${r.id === editingMatch ? " editando" : ""}" data-id="${esc(r.id)}">
-        <span class="res ${r.resultado}" aria-label="${r.resultado === "V" ? "Vitória" : "Derrota"}">${r.resultado}</span>
+        <span class="res ${r.resultado}" aria-label="${resNome(r.resultado)}">${r.resultado}</span>
         <div style="min-width:0">
           <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}${r.foto ? `<span class="fotoic" title="Tem foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/></svg></span>` : ""}</div>
           ${r.parceiro ? `<div class="meta">Parceiro: <b style="color:var(--fg)">${esc(r.parceiro)}</b></div>` : ""}
@@ -3154,8 +3176,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     if ($("allBg").hidden) return;
     const q = norm($("allSearch").value);
     const all = data.tenis.filter(inView);
-    const v = all.filter((r) => r.resultado === "V").length;
-    $("allSub").innerHTML = `${all.length} partida${all.length === 1 ? "" : "s"} ${allSports ? "em todos os esportes" : "de " + esc(curSport)} · <b>${v}V</b> ${all.length - v}D`;
+    $("allSub").innerHTML = `${all.length} partida${all.length === 1 ? "" : "s"} ${allSports ? "em todos os esportes" : "de " + esc(curSport)} · ${vdeTxt(contaVDE(all))}`;
     document.querySelectorAll("#allMod button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.m === allMod));
     $("allKind").innerHTML = kindChips(all, allKind);
     const rows = all.filter((r) => (allMod === "todas" || modOf(r) === allMod) && (allKind === "todos" || kindOf(r) === allKind)
@@ -3167,10 +3188,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     for (const r of rows) { const k = (r.data || "").slice(0, 7); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
     $("allList").innerHTML = [...groups].map(([k, list]) => {
       const [y, m] = k.split("-").map(Number);
-      const gv = list.filter((r) => r.resultado === "V").length;
       // o mês mais recente começa aberto; numa busca, todos abrem
       const open = searching || (allMonthsOpen.has(k) ? allMonthsOpen.get(k) : k === [...groups.keys()][0]);
-      return `<section class="allgroup t-acc" data-month="${esc(k)}" data-open="${open}"><button type="button" class="t-acc-head" aria-expanded="${open}"><h4>${MESES[(m || 1) - 1]} ${y || ""}<small><b>${gv}V</b> ${list.length - gv}D</small></h4><span class="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span></button><div class="t-acc-panel"><div class="t-acc-panel-inner"><ul class="list">${list.map(matchItem).join("")}</ul></div></div></section>`;
+      return `<section class="allgroup t-acc" data-month="${esc(k)}" data-open="${open}"><button type="button" class="t-acc-head" aria-expanded="${open}"><h4>${MESES[(m || 1) - 1]} ${y || ""}<small>${vdeTxt(contaVDE(list))}</small></h4><span class="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></span></button><div class="t-acc-panel"><div class="t-acc-panel-inner"><ul class="list">${list.map(matchItem).join("")}</ul></div></div></section>`;
     }).join("");
   }
   const allMonthsOpen = new Map();
@@ -3953,11 +3973,11 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   }
   const digitos = (t) => `<span class="t-digit-group is-animating">${[...String(t)].map((c, i, a) => `<span class="t-digit"${a.length > 2 && i === a.length - 2 ? ' data-stagger="1"' : a.length > 2 && i === a.length - 1 ? ' data-stagger="2"' : ""}>${esc(c)}</span>`).join("")}</span>`;
   function h2hCard(nome, jogos, atualId, tipo) {
-    const v = jogos.filter((x) => x.resultado === "V").length, d = jogos.length - v;
+    const { v, d, e } = contaVDE(jogos);
     const forma = jogos.slice(0, 6).map((x) => `<i class="${x.resultado}${x.id === atualId ? " atual" : ""}" title="${brDate(x.data)}">${x.resultado}</i>`).join("");
     return `<div class="md-h2h-card">
       <div class="md-h2h-top"><b>${tipo === "com" ? "Com " : "vs "}${esc(nome)}</b><small>${jogos.length} partida${jogos.length === 1 ? "" : "s"}${tipo === "com" ? " juntos" : ""}</small></div>
-      <div class="md-h2h-nums"><div><strong>${digitos(v)}</strong><span>Vitórias</span></div><div><strong>${digitos(d)}</strong><span>Derrotas</span></div><div><strong>${digitos(pctOf(v, d))}</strong><span>Aproveit.</span></div></div>
+      <div class="md-h2h-nums"><div><strong>${digitos(v)}</strong><span>Vitórias</span></div><div><strong>${digitos(d)}</strong><span>Derrotas</span></div><div><strong>${digitos(pctDe(v, jogos.length))}</strong><span>% vitórias</span></div><div><strong>${digitos(pctDe(d, jogos.length))}</strong><span>% derrotas</span></div></div>${e ? `<div class="md-emp">${e} empate${e > 1 ? "s" : ""}</div>` : ""}
       <div class="md-forma"><em>Últimas</em>${forma}</div>
     </div>`;
   }
@@ -3988,7 +4008,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("mdBody").innerHTML = `
       <div class="md-hero${r.foto ? " com-foto" : ""}" id="mdHero">${r.foto ? `<img src="${esc(r.foto)}" alt="Foto da partida">` : ""}
         <div class="md-hero-txt">
-          <div class="md-tags"><span class="md-tag res-${r.resultado}">${r.resultado === "V" ? "Vitória" : "Derrota"}</span><span class="md-tag">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${pod ? `<span class="md-tag">${pod === "campeao" ? "🏆 Campeão" : "🥈 Vice"}</span>` : ""}<span class="md-tag">${esc(esporte)}</span></div>
+          <div class="md-tags"><span class="md-tag res-${r.resultado}">${resNome(r.resultado)}</span><span class="md-tag">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${pod ? `<span class="md-tag">${pod === "campeao" ? "🏆 Campeão" : "🥈 Vice"}</span>` : ""}<span class="md-tag">${esc(esporte)}</span></div>
           <h3 class="md-title" id="mdTitle"><small>${duplas ? "Duplas" : "Simples"} · ${esc(quando)}</small>vs ${eles}</h3>
         </div>
       </div>
