@@ -1706,6 +1706,17 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
 .desfield .desbtn { margin-top: 0; justify-content: flex-start; }
 .desfield .kindseg[hidden] { display: none; }
 .dtag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: 2px; border: 1px dashed rgba(255, 255, 255, .45); color: var(--ink-2); }
+/* exportar */
+.sheet.exportsheet { max-width: 460px; }
+.explist { display: grid; gap: 8px; }
+.expbtn { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 14px;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--line-2); color: var(--fg); font-weight: 400; }
+.expbtn:hover { border-color: var(--red); background: var(--red-tint); filter: none; }
+.expbtn svg { width: 22px; height: 22px; fill: none; stroke: var(--red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.expbtn b { display: block; font-size: .98rem; }
+.expbtn small { display: block; font-size: .76rem; color: var(--ink-3); margin-top: 2px; }
+.expbtn em { font-style: normal; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); border: 1px solid var(--line-2); border-radius: 99px; padding: 3px 9px; }
+.exphint { margin: 0; min-height: 1.2em; font-size: .82rem; color: #7be3a1; text-align: center; }
 /* ===== fim da aba Estatísticas ===== */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -2108,6 +2119,22 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
   </div>
 </div>
 
+<!-- exportar os dados -->
+<div class="sheet-bg" id="exportBg" hidden>
+  <div class="sheet exportsheet" role="dialog" aria-modal="true" aria-labelledby="expTitle">
+    <div class="sheet-head">
+      <div><h3 id="expTitle">Exportar seus dados</h3><div class="total">Uma cópia de tudo, para guardar ou abrir no Excel e no Google Planilhas</div></div>
+      <button type="button" class="close" id="expClose" aria-label="Fechar">×</button>
+    </div>
+    <div class="explist">
+      <button type="button" class="expbtn" data-exp="partidas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg><span><b>Partidas</b><small id="expPartN"></small></span><em>Planilha</em></button>
+      <button type="button" class="expbtn" data-exp="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Calendário</b><small id="expCalN"></small></span><em>Planilha</em></button>
+      <button type="button" class="expbtn" data-exp="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 19h14"/></svg><span><b>Backup completo</b><small>tudo junto, num arquivo só (sem as fotos)</small></span><em>.json</em></button>
+    </div>
+    <p class="exphint" id="expMsg" aria-live="polite"></p>
+  </div>
+</div>
+
 <!-- imagem para compartilhar (partida, H2H e resumo do mês) -->
 <div class="sheet-bg" id="shareBg" hidden>
   <div class="sheet sharesheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
@@ -2298,7 +2325,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     else $("authBg").hidden = true;
     $("acctEmail").textContent = user.email || "";
     status("Carregando seus dados…");
-    try { await loadAll(); status(""); }
+    try { await loadAll(); status(""); migraFotos(); }
     catch (e) { console.error(e); status("Não consegui carregar seus dados. Verifique sua conexão e recarregue a página.", "err"); }
   }
   function leaveApp() {
@@ -3034,6 +3061,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     const linked = m ? data.atividades.filter((a) => a.partida === id || (!a.partida && a.data === m.data && a.atividade === matchText(m))) : [];
     await remove("tenis", id);
     for (const a of linked) await remove("atividades", a.id);
+    if (m && fotoNoStorage(m.foto)) apagaFoto(m.foto);
   }
   function sendToCalendar(calId, day, actId) {
     location.hash = "#calendario"; showTab();
@@ -3541,7 +3569,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     const esporte = sportOf(r), duplas = r.modalidade === "Duplas";
     const sets = parseScore(r.placar).sets;
     topo(x, `${esporte} · ${duplas ? "Duplas" : "Simples"}`);
-    const foto = r.foto ? await carregaImg(r.foto) : null;
+    const foto = r.foto ? await carregaImg(await fotoUrl(r.foto)) : null;
     let Y;
     if (foto) {
       const fx = 80, fy = 220, fw = CW - 160, fh = 760;
@@ -3698,6 +3726,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     }, "image/jpeg", 0.92);
   }
   function fecharCartao() { $("shareBg").hidden = true; }
+  $("shareDl").addEventListener("click", (e) => { if (dlNs && cartaoAtual) { e.preventDefault(); baixarArquivo(cartaoAtual.nome, cartaoAtual.blob); } });
   $("shareClose").addEventListener("click", fecharCartao);
   $("shareBg").addEventListener("click", (e) => { if (e.target === $("shareBg")) fecharCartao(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("shareBg").hidden) { e.stopImmediatePropagation(); fecharCartao(); } }, true);
@@ -3810,15 +3839,19 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     const matchId = editando ? editando.id : newId();
     const actId = newId();
     const torneio = tKind === "torneio";
+    const fotoAntiga = editando ? (editando.foto || "") : "";
+    let fotoFinal = tFoto || "";
+    if (fotoFinal.startsWith("data:") && temStorage()) { const up = await enviaFoto(fotoFinal, matchId); if (up) fotoFinal = up; }
     const okMatch = await save("tenis", matchId, {
       ...(editando ? (({ id, ...rest }) => rest)(editando) : {}),
       esporte: editando ? sportOf(editando) : curSport,
       parceiro: duplas ? $("tPartner").value.trim() : "", adversario2: duplas ? $("tOpp2").value.trim() : "",
       data: $("tDate").value, adversario: $("tOpp").value.trim(),
       placar: p.sets.map(([a, b]) => `${a}-${b}`).join(" "), sets: `${setsMe}-${setsOp}`, resultado, desistencia: des,
-      quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), foto: tFoto || "", criado: editando ? (editando.criado || Date.now()) : Date.now(),
+      quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), foto: fotoFinal, criado: editando ? (editando.criado || Date.now()) : Date.now(),
     });
-    if (!okMatch) return;
+    if (!okMatch) { if (fotoFinal !== tFoto) apagaFoto(fotoFinal); return; }
+    if (fotoAntiga && fotoAntiga !== fotoFinal) apagaFoto(fotoAntiga);
     if (editando) {
       // a atividade ligada a essa partida no calendário acompanha a edição (data, texto, torneio, observação)
       const ligadas = data.atividades.filter((a) => a.partida === matchId);
@@ -4245,6 +4278,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     foto: '<svg viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/></svg>',
     lixo: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>',
     chave: '<svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l2 2M14 9l1.5 1.5"/></svg>',
+    planilha: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>',
     lapis: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
     sair: '<svg viewBox="0 0 24 24"><path d="M14 5h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-4M10 16l4-4-4-4M14 12H4"/></svg>',
   };
@@ -4263,10 +4297,12 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
         <button type="button" role="menuitem" id="perfilNomeBtn">${ICO.lapis}<span>Mudar nome</span></button>
         <button type="button" role="menuitem" id="perfilFotoBtn">${ICO.foto}<span>Adicionar foto</span></button>
         <button type="button" role="menuitem" id="perfilTirar" hidden>${ICO.lixo}<span>Remover foto</span></button>
+        <button type="button" role="menuitem" id="perfilExport">${ICO.planilha}<span>Exportar meus dados</span></button>
       </div>
       <input type="file" accept="image/*" id="perfilFile" hidden>`;
     side.prepend(box);
     const menu = $("perfilMenu"), btn = $("perfilBtn");
+    $("perfilExport").addEventListener("click", () => abrirExport());
     // site com contas: "Trocar senha" e "Sair" passam para dentro do menu
     const pass = $("passBtn"), out = $("logoutBtn");
     if (pass || out) {
@@ -4699,10 +4735,132 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     o.classList.toggle("aberta"); o.title = o.classList.contains("aberta") ? "Toque para fechar" : "Toque para ver tudo";
   }, true);
 
+
+  /* ---------- baixar arquivos: no site comum vira download; dentro do Claude usa a permissão "downloads" ---------- */
+  let dlNs = null;
+  try { if (window.claude && window.claude.use) window.claude.use("downloads").then((x) => { dlNs = x; }).catch(() => {}); } catch {}
+  async function baixarArquivo(nome, blob) {
+    if (dlNs) {
+      try { await dlNs.save({ filename: nome, data: blob }); return true; }
+      catch (e) { if (!e || e.code !== "declined") status("Não deu para baixar o arquivo aqui.", "err"); return false; }
+    }
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+    return true;
+  }
+
+  /* ---------- exportar os dados em planilha (abre no Excel, Google Planilhas e Numbers) ---------- */
+  // ponto e vírgula separa as colunas (Excel em português); BOM para os acentos abrirem certo
+  const celula = (v) => { let t = v == null ? "" : String(v); if (/^[=+\-@]/.test(t) && !/^-?\d/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
+  const planilha = (cab, linhas) => "\ufeff" + [cab, ...linhas].map((l) => l.map(celula).join(";")).join("\r\n") + "\r\n";
+  const dataBR = (d) => (d ? brDate(d) : "");
+  const hojeArq = () => iso(new Date());
+  function csvPartidas() {
+    const rows = data.tenis.slice().sort((a, b) => (a.data || "").localeCompare(b.data || "") || (a.criado || 0) - (b.criado || 0));
+    return planilha(["Data", "Esporte", "Tipo de jogo", "Modalidade", "Quadra", "Adversário", "Adversário 2", "Parceiro", "Placar", "Sets", "Resultado", "Desistência", "Colocação no torneio", "Observação", "Tem foto"],
+      rows.map((r) => [dataBR(r.data), sportOf(r), kindOf(r) === "torneio" ? "Torneio" : "Jogo treino", r.modalidade || "", courtOf(r), r.adversario || "", r.adversario2 || "", r.parceiro || "", r.placar || "", r.sets || "",
+        resNome(r.resultado), desNome(r), podiumOf(r) === "campeao" ? "Campeão" : podiumOf(r) === "vice" ? "Vice" : "", r.obs || "", r.foto ? "Sim" : "Não"]));
+  }
+  function csvCalendario() {
+    const rows = data.atividades.slice().sort((a, b) => (a.data || "").localeCompare(b.data || "") || (a.criado || 0) - (b.criado || 0));
+    const tipoNome = (t) => (t === "leitura" ? "Leitura" : t === "estudos" ? "Estudos" : "Atividade");
+    return planilha(["Data", "Calendário", "Tipo", "Atividade", "Minutos", "Tempo", "Livro", "Páginas", "Matéria", "Questões", "Observação", "Partida de torneio"],
+      rows.map((a) => [dataBR(a.data), calName(calOf(a)), tipoNome(a.tipo), a.atividade || "", Number(a.minutos) || 0, fmtMin(Number(a.minutos) || 0), a.livro || "", a.paginas || "", a.materia || "", a.questoes || "", a.obs || "", a.torneio ? "Sim" : ""]));
+  }
+  function jsonBackup() {
+    // as fotos ficam de fora (deixariam o arquivo enorme); fica só a marca de que a partida tinha foto
+    const limpa = (r) => { const { foto, ...rest } = r; return foto ? { ...rest, tinhaFoto: true } : rest; };
+    const out = { app: "Zhen", versao: 1, exportadoEm: new Date().toISOString(), dados: {} };
+    for (const col of Object.keys(data)) out.dados[col] = data[col].map((r) => (col === "tenis" ? limpa(r) : col === "esportes" && r.id === "_perfil" ? limpa(r) : r));
+    return JSON.stringify(out, null, 2);
+  }
+  function abrirExport() {
+    $("expPartN").textContent = `${data.tenis.length} ${data.tenis.length === 1 ? "partida" : "partidas"}`;
+    $("expCalN").textContent = `${data.atividades.length} ${data.atividades.length === 1 ? "atividade" : "atividades"}`;
+    $("expMsg").textContent = "";
+    $("exportBg").hidden = false;
+  }
+  function fecharExport() { $("exportBg").hidden = true; }
+  async function exportar(tipo) {
+    const nomes = { partidas: `zhen-partidas-${hojeArq()}.csv`, calendario: `zhen-calendario-${hojeArq()}.csv`, backup: `zhen-backup-${hojeArq()}.json` };
+    const blob = tipo === "partidas" ? new Blob([csvPartidas()], { type: "text/csv;charset=utf-8" })
+      : tipo === "calendario" ? new Blob([csvCalendario()], { type: "text/csv;charset=utf-8" })
+      : new Blob([jsonBackup()], { type: "application/json" });
+    const ok = await baixarArquivo(nomes[tipo], blob);
+    if (ok) $("expMsg").textContent = `Pronto: ${nomes[tipo]}`;
+  }
+  $("exportBg").addEventListener("click", (e) => {
+    if (e.target === $("exportBg")) { fecharExport(); return; }
+    const b = e.target.closest("[data-exp]"); if (b) exportar(b.dataset.exp);
+  });
+  $("expClose").addEventListener("click", fecharExport);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("exportBg").hidden) { e.stopImmediatePropagation(); fecharExport(); } }, true);
+
+  /* ---------- fotos das partidas no armazenamento de arquivos do Supabase ----------
+     a partida guarda só o caminho ("sb:<conta>/<arquivo>.jpg"); fotos antigas (dentro da partida) continuam funcionando
+     e são levadas para o armazenamento aos poucos, sem a pessoa fazer nada */
+  const FOTO_BUCKET = "fotos";
+  const temStorage = () => typeof sb !== "undefined" && !!sb && !!sb.storage && typeof sbUser !== "undefined" && !!sbUser;
+  const fotoNoStorage = (v) => typeof v === "string" && v.startsWith("sb:");
+  const fotoCache = new Map();
+  function dataUrlBlob(u) {
+    const [h, b64] = u.split(","); const mime = (h.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+    const bin = atob(b64); const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  async function enviaFoto(dataUrl, matchId) {
+    try {
+      const blob = dataUrlBlob(dataUrl);
+      const path = `${sbUser.id}/${matchId}-${Date.now().toString(36)}.jpg`;
+      const { error } = await sb.storage.from(FOTO_BUCKET).upload(path, blob, { contentType: blob.type || "image/jpeg", upsert: false });
+      if (error) { console.warn("Zhen: armazenamento de fotos indisponível", error); return ""; }
+      fotoCache.set("sb:" + path, URL.createObjectURL(blob));
+      return "sb:" + path;
+    } catch (e) { console.warn(e); return ""; }
+  }
+  async function apagaFoto(v) {
+    if (!temStorage() || !fotoNoStorage(v)) return;
+    try { await sb.storage.from(FOTO_BUCKET).remove([v.slice(3)]); } catch {}
+  }
+  async function fotoUrl(v) {
+    if (!v) return "";
+    if (!fotoNoStorage(v)) return v;
+    if (fotoCache.has(v)) return fotoCache.get(v);
+    const p = (async () => {
+      if (!temStorage()) return "";
+      try { const { data: blob, error } = await sb.storage.from(FOTO_BUCKET).download(v.slice(3)); return error || !blob ? "" : URL.createObjectURL(blob); }
+      catch { return ""; }
+    })();
+    fotoCache.set(v, p);
+    const u = await p; fotoCache.set(v, u); return u;
+  }
+  function hidrataFotos(root) { root.querySelectorAll("img[data-foto]").forEach(async (img) => { const u = await fotoUrl(img.dataset.foto); if (u) img.src = u; }); }
+  let migrando = false;
+  async function migraFotos() {
+    if (migrando || !temStorage() || !canWrite) return;
+    migrando = true;
+    let n = 0;
+    try {
+      const lista = data.tenis.filter((r) => typeof r.foto === "string" && r.foto.startsWith("data:")).map((r) => r.id);
+      for (const id of lista) {
+        const atual = data.tenis.find((x) => x.id === id);
+        if (!atual || !String(atual.foto || "").startsWith("data:")) continue;
+        const v = await enviaFoto(atual.foto, id); if (!v) break;
+        const { id: _i, ...rest } = atual;
+        if (await save("tenis", id, { ...rest, foto: v })) n++; else { apagaFoto(v); break; }
+      }
+    } finally { migrando = false; }
+    if (n) console.info(`Zhen: ${n} foto(s) levada(s) para o armazenamento.`);
+  }
+
   /* ---------- Foto da partida (no formulário) ---------- */
   let tFoto = "";
   function mostraFoto() {
-    $("tFotoPrev").hidden = !tFoto; if (tFoto) $("tFotoImg").src = tFoto;
+    $("tFotoPrev").hidden = !tFoto;
+    if (tFoto && fotoNoStorage(tFoto)) { const v = tFoto; $("tFotoImg").removeAttribute("src"); fotoUrl(v).then((u) => { if (u && tFoto === v) $("tFotoImg").src = u; }); }
+    else if (tFoto) $("tFotoImg").src = tFoto;
     $("tFotoBtn").querySelector("span").textContent = tFoto ? "Trocar foto" : "Adicionar foto";
   }
   $("tFotoBtn").addEventListener("click", () => $("tFotoFile").click());
@@ -4770,7 +4928,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
       ? opps.map((n) => h2hContra(n, esporte, id)).join("") + (r.parceiro ? h2hCom(r.parceiro, esporte, id) : "")
       : opps.length ? h2hContra(opps[0], esporte, id) : "";
     $("mdBody").innerHTML = `
-      <div class="md-hero${r.foto ? " com-foto" : ""}" id="mdHero">${r.foto ? `<img src="${esc(r.foto)}" alt="Foto da partida">` : ""}
+      <div class="md-hero${r.foto ? " com-foto" : ""}" id="mdHero">${r.foto ? `<img ${fotoNoStorage(r.foto) ? `data-foto="${esc(r.foto)}"` : `src="${esc(r.foto)}"`} alt="Foto da partida">` : ""}
         <div class="md-hero-txt">
           <div class="md-tags"><span class="md-tag res-${r.resultado}">${resNome(r.resultado)}</span><span class="md-tag">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${pod ? `<span class="md-tag">${pod === "campeao" ? "🏆 Campeão" : "🥈 Vice"}</span>` : ""}${desNome(r) ? `<span class="md-tag">${desNome(r)}</span>` : ""}<span class="md-tag">${esc(esporte)}</span></div>
           <h3 class="md-title" id="mdTitle"><small>${duplas ? "Duplas" : "Simples"} · ${esc(quando)}</small>vs ${eles}</h3>
@@ -4783,6 +4941,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
         ${h2h ? sec(duplas ? "Confronto com a dupla" : "Confronto direto (H2H)", `<div class="md-h2h">${h2h}</div>`) : ""}
         ${sec("", `<div class="md-acoes">${canWrite ? `<button type="button" id="mdEditar">Editar partida</button>` : ""}<button type="button" class="ghost" id="mdH2H">Ver no H2H</button></div><button type="button" class="eshare" id="mdShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartilhar resultado</button>`)}
       </div>`;
+    hidrataFotos($("mdBody"));
     $("matchBg").hidden = false;
     $("matchBg").querySelector(".sheet").scrollTop = 0;
   }
@@ -4871,7 +5030,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     const nativo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden");
     const closeMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--modal-close-dur")) || 150;
     const semMovimento = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ["allBg", "matchBg", "shareBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
+    ["allBg", "matchBg", "shareBg", "exportBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
       el.classList.add("t-modal-bg");
       el.querySelectorAll(":scope > .sheet, :scope > .authcard").forEach((c) => c.classList.add("t-modal"));
       // o resto do site continua usando el.hidden; aqui o "esconder" espera a animação de fechar terminar

@@ -92,3 +92,33 @@ create policy "editar os próprios registros" on public.registros
 drop policy if exists "apagar os próprios registros" on public.registros;
 create policy "apagar os próprios registros" on public.registros
   for delete to authenticated using ((select auth.uid()) = user_id and (select public.zhen_ativo()));
+
+-- ============================================================
+-- Fotos das partidas no armazenamento de arquivos (Storage)
+-- Cada conta só vê, envia e apaga as fotos da própria pasta ("<id da conta>/...").
+-- A pasta "fotos" é privada: ninguém abre uma foto pelo link sem estar logado na conta dona.
+-- ============================================================
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('fotos', 'fotos', false, 3145728, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "zhen: ver as próprias fotos" on storage.objects;
+create policy "zhen: ver as próprias fotos" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'fotos' and (storage.foldername(name))[1] = (select auth.uid())::text and public.zhen_ativo());
+
+drop policy if exists "zhen: enviar as próprias fotos" on storage.objects;
+create policy "zhen: enviar as próprias fotos" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'fotos' and (storage.foldername(name))[1] = (select auth.uid())::text and public.zhen_ativo());
+
+drop policy if exists "zhen: trocar as próprias fotos" on storage.objects;
+create policy "zhen: trocar as próprias fotos" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'fotos' and (storage.foldername(name))[1] = (select auth.uid())::text and public.zhen_ativo())
+  with check (bucket_id = 'fotos' and (storage.foldername(name))[1] = (select auth.uid())::text and public.zhen_ativo());
+
+drop policy if exists "zhen: apagar as próprias fotos" on storage.objects;
+create policy "zhen: apagar as próprias fotos" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'fotos' and (storage.foldername(name))[1] = (select auth.uid())::text and public.zhen_ativo());
