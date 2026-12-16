@@ -458,7 +458,7 @@ button.ghost:hover { border-color: var(--red-soft); color: #fff; filter: none; }
 .side h1 .full { display: inline; }
 .side h1 .mini { display: none; }
 .side .today { display: block; font-size: .72rem; }
-nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-2); width: 100%; }
+nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-2); width: 100%; }
 nav a { flex-direction: row; justify-content: center; gap: 10px; padding: 10px 12px; border-radius: 999px; font-size: .95rem; text-align: center; }
 nav a svg { width: 18px; height: 18px; }
 nav a[aria-current="page"] { background: var(--red); color: #fff; }
@@ -536,7 +536,7 @@ body { background: #000; }
   .side .brand { display: flex; align-items: baseline; gap: 16px; flex-wrap: nowrap; }
   .side h1 { font-size: 2rem; }
   .side .today { font-size: .66rem; color: var(--ink-3); white-space: nowrap; }
-  nav { width: auto; grid-template-columns: repeat(2, auto); padding: 4px; }
+  nav { width: auto; grid-template-columns: repeat(3, auto); padding: 4px; }
   nav a { padding: 8px 18px; font-size: .9rem; }
   .wrap { max-width: var(--wrap-w); padding-top: 34px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
 }
@@ -1594,20 +1594,119 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .resbtn span { white-space: nowrap; } .resbtn .rb-sm { display: none; }
 @media (max-width: 520px) { .resbtn .rb-lg { display: none; } .resbtn .rb-sm { display: inline; } }
 .sheet.statsheet { max-width: 560px; }
-#statsBg .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+#tab-estatisticas .ebars { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 
 /* Suas estatísticas em barras (igual ao H2H) */
-#statsBg .stats { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: visible; }
-#statsBg .stats > .stat { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; min-height: 0 !important;
+#tab-estatisticas .ebars { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 6px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; overflow: visible; }
+#tab-estatisticas .ebars > .stat { display: flex !important; align-items: center; justify-content: space-between; gap: 12px; min-height: 0 !important;
   padding: 11px 16px !important; border-radius: 12px !important; border: 1px solid var(--line) !important; background: var(--surface-2, rgba(255,255,255,.04)); }
-#statsBg .stats > .stat[hidden] { display: none !important; }
-#statsBg .stats > .stat .label { margin: 0; font-size: .72rem !important; letter-spacing: .08em !important; text-align: left; }
-#statsBg .stats > .stat b { font-size: 1.35rem !important; line-height: 1; flex: none; color: var(--fg); }
-#statsBg .stats > .stat.win b { color: var(--red); }
-#statsBg .stats .firerow { display: inline-flex; align-items: center; gap: 6px; }
-#statsBg .stats .frac .ft { font-size: .62em; }
-#statsBg .stats #tFire .flsvg { width: 26px; height: 29px; }
+#tab-estatisticas .ebars > .stat[hidden] { display: none !important; }
+#tab-estatisticas .ebars > .stat .label { margin: 0; font-size: .72rem !important; letter-spacing: .08em !important; text-align: left; }
+#tab-estatisticas .ebars > .stat b { font-size: 1.35rem !important; line-height: 1; flex: none; color: var(--fg); }
+#tab-estatisticas .ebars > .stat.win b { color: var(--red); }
+#tab-estatisticas .ebars .firerow { display: inline-flex; align-items: center; gap: 6px; }
+#tab-estatisticas .ebars .frac .ft { font-size: .62em; }
+#tab-estatisticas .ebars #tFire .flsvg { width: 26px; height: 29px; }
 
+
+/* ===== aba Estatísticas ===== */
+#tab-estatisticas { display: grid; gap: 16px; }
+#tab-estatisticas[hidden] { display: none; }
+.eview { max-width: 420px; }
+.eview button { font-weight: 700; font-size: .9rem; padding: 9px; }
+.egrid { display: grid; gap: 16px; align-items: start; }
+.egrid[hidden], .eh2h[hidden] { display: none !important; }
+.ecard { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 14px; min-width: 0; box-shadow: 0 30px 60px -40px rgba(0,0,0,.9); }
+.ecard[hidden] { display: none; }
+.ecard-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.ecard-head h3 { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; letter-spacing: .04em; text-transform: uppercase; }
+.esub { font-size: .74rem; color: var(--ink-3); font-weight: 600; }
+.eh2h .ecard { max-width: 640px; }
+@media (min-width: 980px) {
+  .egrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+.ecol { display: grid; gap: 16px; align-content: start; min-width: 0; }
+@media (max-width: 979px) {
+  .ecol { display: contents; }
+  .ecard-geral { order: 1; } #eResumoCard { order: 2; } #eRecCard { order: 3; } #eQuadraCard { order: 4; } #eEsporteCard { order: 5; } #eTieCard { order: 7; }
+}
+@media (max-width: 520px) { .ecard { padding: 14px; border-radius: 16px; } #tab-estatisticas { gap: 14px; } }
+
+/* barras com preenchimento (quadra, tipo, tie-break) */
+.ebarlist { display: grid; gap: 12px; }
+.ebar { display: grid; gap: 6px; }
+.ebar[data-id] { cursor: pointer; }
+.ebar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ebar-n { font-weight: 700; font-size: .92rem; min-width: 0; overflow-wrap: anywhere; }
+.ebar-v { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.ebar-v b { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; color: var(--red); line-height: 1; }
+.ebar-v small { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
+.ebar-track { height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.ebar-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--red-soft), var(--red)); transform-origin: left; animation: ebarIn .7s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ebarIn { from { transform: scaleX(0); } }
+.egrp { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-top: 2px; }
+.evazio { font-size: .86rem; color: var(--ink-2); line-height: 1.45; }
+
+/* recordes */
+.erecs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.erec { display: grid; gap: 4px; align-content: start; padding: 12px 13px; border-radius: 14px; border: 1px solid var(--line-2); background: linear-gradient(160deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .01)); text-align: left; color: var(--fg); font-weight: 400; min-width: 0; }
+button.erec:hover { border-color: var(--red-soft); filter: none; }
+.erec > span { font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.erec > b { font-family: var(--font-display); font-weight: 900; font-size: 1.45rem; line-height: 1.05; color: var(--fg); overflow-wrap: anywhere; }
+.erec > b em { font-style: normal; color: var(--red); }
+.erec > small { font-size: .74rem; color: var(--ink-2); line-height: 1.35; overflow-wrap: anywhere; }
+.erec.big { grid-column: 1 / -1; }
+
+/* resumo do mês */
+.emes { display: flex; align-items: center; gap: 6px; }
+.emes span { min-width: 130px; text-align: center; font-weight: 700; font-size: .9rem; }
+.emes .dmini { display: grid; width: 32px; height: 32px; }
+.emes .dmini:disabled { opacity: .3; cursor: default; }
+.eres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.eres div { padding: 10px 8px; border-radius: 12px; background: rgba(0, 0, 0, .28); border: 1px solid var(--line); text-align: center; display: grid; gap: 4px; }
+.eres strong { font-family: var(--font-display); font-weight: 900; font-size: 1.7rem; line-height: 1; }
+.eres div.w strong { color: var(--red); }
+.eres span { font-size: .6rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.eresnota { font-size: .84rem; color: var(--ink-2); line-height: 1.45; }
+.eresnota b { color: var(--fg); }
+
+/* botão compartilhar */
+.eshare { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 12px 16px; border-radius: 12px; background: transparent; color: var(--fg); border: 1px solid var(--red-soft); font-weight: 700; font-size: .9rem; }
+.eshare:hover { background: var(--red-tint); border-color: var(--red); filter: none; }
+.eshare svg { width: 18px; height: 18px; fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* janela de compartilhar */
+.sheet.sharesheet { max-width: 420px; }
+.sharewrap { display: grid; place-items: center; }
+.sharewrap img { display: block; width: auto; max-width: 100%; max-height: min(56vh, 620px); aspect-ratio: 9 / 16; border-radius: 16px; border: 1px solid var(--line-2); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .9); -webkit-touch-callout: default; }
+.shareacts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shareacts > [hidden] { display: none; }
+.shareacts > :only-child { grid-column: 1 / -1; }
+.sharedl { display: inline-flex; align-items: center; justify-content: center; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line-2); color: var(--fg); text-decoration: none; font-weight: 700; font-size: .9rem; }
+.sharedl:hover { border-color: var(--red); }
+.sharehint { margin: 0; font-size: .76rem; color: var(--ink-3); text-align: center; }
+
+/* nos temas dos esportes os quadros ficam translúcidos */
+body[class*="theme-"] .ecard { background: rgba(0, 0, 0, .34); border-color: rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body[class*="theme-"] .eres div { background: rgba(0, 0, 0, .25); border-color: rgba(255, 255, 255, .12); }
+body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
+
+/* três abas no celular */
+@media (max-width: 520px) { nav a { font-size: .8rem; padding: 9px 4px; gap: 6px; } nav a svg { width: 16px; height: 16px; } }
+@media (max-width: 360px) { nav a svg { display: none; } }
+.gfiltros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-bottom: 4px; }
+.gfiltros .field { min-width: 0; display: grid; gap: 6px; }
+.gfiltros .fsel-btn { min-width: 0; }
+.gfiltros .field:nth-child(2) .fsel-menu { left: 50%; right: auto; transform-origin: top center; translate: -50% 0; }
+.gfiltros .field:last-child .fsel-menu { left: auto; right: 0; transform-origin: top right; }
+.gfiltros .fsel-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 520px) { .gfiltros { gap: 6px; } .gfiltros .label { font-size: .6rem; letter-spacing: .06em; white-space: nowrap; } .gfiltros .fsel-btn { padding-left: 10px; padding-right: 8px; font-size: .84rem; } }
+/* desistência */
+.desfield { display: grid; gap: 8px; }
+.desfield .desbtn { margin-top: 0; justify-content: flex-start; }
+.desfield .kindseg[hidden] { display: none; }
+.dtag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; vertical-align: 2px; border: 1px dashed rgba(255, 255, 255, .45); color: var(--ink-2); }
+/* ===== fim da aba Estatísticas ===== */
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 
@@ -1667,6 +1766,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   <nav aria-label="Seções">
     <a href="#resultados" data-tab="resultados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8"/></svg><span>Resultados</span></a>
     <a href="#calendario" data-tab="calendario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Calendário</span></a>
+    <a href="#estatisticas" data-tab="estatisticas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Estatísticas</span></a>
   </nav>
 </aside>
 
@@ -1769,10 +1869,6 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     </div>
     <div class="resgrid">
     <div class="rescol">
-    <div class="resbtns">
-      <button type="button" class="resbtn" id="statsOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="rb-lg">Suas estatísticas</span><span class="rb-sm">Estatísticas</span></button>
-      <button type="button" class="resbtn h2h" id="h2hOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><circle cx="16" cy="16" r="3.2"/><path d="M3 20c.6-2.8 2.7-4.4 5-4.4M21 4c-.6 2.8-2.7 4.4-5 4.4"/></svg><span>H2H</span></button>
-    </div>
     <form class="row tform" id="tForm2" autocomplete="off">
       <div class="fgroup">
         <span class="grp" id="tGrpTitle">Partida</span>
@@ -1798,6 +1894,14 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
             <div class="kindseg" id="tKind" role="radiogroup" aria-labelledby="tKindLabel">
               <button type="button" role="radio" data-k="treino" aria-checked="true">Jogo treino</button>
               <button type="button" role="radio" data-k="torneio" aria-checked="false">Torneio</button>
+            </div>
+          </div>
+          <div class="field desfield">
+            <span class="label" id="tDesLabel">Desistência</span>
+            <button type="button" class="allsports desbtn" id="tDes" aria-pressed="false">Alguém desistiu</button>
+            <div class="kindseg" id="tDesQuem" role="radiogroup" aria-labelledby="tDesLabel" hidden>
+              <button type="button" role="radio" data-q="eu" aria-checked="false">Você desistiu</button>
+              <button type="button" role="radio" data-q="adversario" aria-checked="false">Adversário desistiu</button>
             </div>
           </div>
           <div class="field podiumfield" id="tPodiumField" hidden>
@@ -1866,6 +1970,116 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     </div>
   </section>
 
+  <!-- ESTATÍSTICAS -->
+  <section class="panel" id="tab-estatisticas" hidden>
+    <div class="reshead">
+      <h2>Estatísticas</h2>
+    </div>
+    <div class="esporow surfrow">
+      <span class="label">Esporte</span>
+      <div class="surfchips" id="eSport" role="group" aria-label="Esporte"></div>
+    </div>
+    <div class="hseg eview" id="eView" role="group" aria-label="Ver">
+      <button type="button" data-v="geral" aria-pressed="true">Visão geral</button>
+      <button type="button" data-v="h2h" aria-pressed="false">H2H</button>
+    </div>
+    <div class="surfrow eperrow">
+      <span class="label">Período</span>
+      <div class="surfchips" id="ePer" role="group" aria-label="Período"></div>
+    </div>
+
+    <div class="egrid" id="eGeral">
+      <div class="ecol">
+      <div class="ecard ecard-geral">
+        <div class="ecard-head"><h3>Números gerais</h3><span class="esub" id="statsSub"></span></div>
+        <div class="gfiltros">
+          <div class="field"><label class="label" for="gTipo">Tipo de jogo</label><div class="selwrap"><select id="gTipo"><option value="todos">Todos</option><option value="treino">Jogo treino</option><option value="torneio">Torneio</option></select></div></div>
+          <div class="field"><label class="label" for="gMod">Modalidade</label><div class="selwrap"><select id="gMod"><option value="todas">Todas</option><option value="simples">Simples</option><option value="duplas">Duplas</option></select></div></div>
+          <div class="field"><label class="label" for="gQuadra">Quadra</label><div class="selwrap"><select id="gQuadra"><option value="todas">Todas</option></select></div></div>
+        </div>
+    <div class="stats ebars">
+      <div class="stat"><span class="label">Partidas</span><span class="firerow"><b id="tTotal">0</b><span class="fire" id="tFire" hidden></span></span></div>
+      <div class="stat win"><span class="label">Vitórias</span><b id="tWins">0</b></div>
+      <div class="stat"><span class="label">Derrotas</span><b id="tLoss">0</b></div>
+      <div class="stat" id="tEmpBox" hidden><span class="label">Empates</span><b id="tEmp">0</b></div>
+      <div class="stat win"><span class="label">% de vitórias</span><b id="tPct">–</b></div>
+      <div class="stat"><span class="label">% de derrotas</span><b id="tPctD">–</b></div>
+      <div class="stat" id="tPctEBox" hidden><span class="label">% de empates</span><b id="tPctE">–</b></div>
+      <div class="stat win" id="t1SetBox" hidden><span class="label">% de vitórias quando ganha o 1º set</span><b id="t1Set">–</b></div>
+      <div class="stat"><span class="label" id="tGamesLbl">Games vencidos</span><b id="tGames">–</b></div>
+      <div class="stat win"><span class="label" id="tGamesPctLbl">% de games vencidos</span><b id="tGamesPct">–</b></div>
+      <div class="stat"><span class="label">Sets vencidos</span><b id="tSets">–</b></div>
+      <div class="stat win"><span class="label">% de sets vencidos</span><b id="tSetsPct">–</b></div>
+    </div>
+      </div>
+      <div class="ecard" id="eTieCard">
+        <div class="ecard-head"><h3>Tie-breaks</h3><span class="esub">% vencidos</span></div>
+        <div class="ebarlist" id="eTie"></div>
+      </div>
+      </div>
+      <div class="ecol">
+      <div class="ecard" id="eResumoCard">
+        <div class="ecard-head"><h3>Resumo do mês</h3>
+          <div class="emes"><button type="button" class="dmini" id="eMesPrev" aria-label="Mês anterior">‹</button><span id="eMesNome"></span><button type="button" class="dmini" id="eMesNext" aria-label="Próximo mês">›</button></div>
+        </div>
+        <div id="eResumo"></div>
+        <button type="button" class="eshare" id="eResumoShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartilhar o resumo</button>
+      </div>
+
+      <div class="ecard" id="eRecCard">
+        <div class="ecard-head"><h3>Recordes</h3><span class="esub">toque para ver a partida</span></div>
+        <div class="erecs" id="eRec"></div>
+      </div>
+
+      <div class="ecard" id="eQuadraCard">
+        <div class="ecard-head"><h3>Por quadra</h3><span class="esub">% de vitórias</span></div>
+        <div class="ebarlist" id="eQuadra"></div>
+      </div>
+
+      <div class="ecard" id="eEsporteCard" hidden>
+        <div class="ecard-head"><h3>Por esporte</h3><span class="esub">% de vitórias</span></div>
+        <div class="ebarlist" id="eEsporte"></div>
+      </div>
+
+      </div>
+    </div>
+
+    <div class="eh2h" id="h2hBg" hidden>
+      <div class="ecard">
+        <div class="ecard-head"><h3 id="h2hTitle">H2H</h3><span class="esub" id="h2hSub"></span></div>
+    <div class="hseg mod" id="hMod" role="group" aria-label="Modalidade">
+      <button type="button" data-m="todas" aria-pressed="true">Todas</button>
+      <button type="button" data-m="simples" aria-pressed="false">Simples</button>
+      <button type="button" data-m="duplas" aria-pressed="false">Duplas</button>
+    </div>
+    <div class="surfrow">
+      <span class="label">Quadra</span>
+      <div class="surfchips" id="hSurf" role="group" aria-label="Filtrar por quadra"></div>
+    </div>
+    <div class="surfrow">
+      <span class="label">Tipo de jogo</span>
+      <div class="surfchips" id="hKind" role="group" aria-label="Filtrar por tipo de jogo"></div>
+    </div>
+    <div id="h2hHome" class="h2hcol">
+      <input id="hSearch" type="search" placeholder="Pesquisar pessoa" aria-label="Pesquisar pessoa" autocomplete="off">
+      <div class="hseg" role="group" aria-label="Mostrar">
+        <button type="button" data-f="contra" aria-pressed="true">Contra</button>
+        <button type="button" data-f="com" aria-pressed="false">Parceiros</button>
+      </div>
+      <div id="hList" class="h2hcol"></div>
+    </div>
+    <div id="h2hDetail" class="h2hcol" hidden>
+      <button type="button" class="ghost hback" id="hBack">‹ Todas as pessoas</button>
+      <div class="hname" id="hName"></div>
+      <div class="hstats" id="hStats"></div>
+      <button type="button" class="eshare" id="hShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartilhar este H2H</button>
+      <button type="button" class="hverjogos" id="hVerJogos" aria-controls="hMatches" aria-expanded="false" hidden>Ver todos os jogos</button>
+      <ul class="list" id="hMatches" hidden></ul>
+    </div>
+      </div>
+    </div>
+  </section>
+
   <p class="note" id="status"></p>
 </div>
 </main>
@@ -1894,70 +2108,23 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   </div>
 </div>
 
-<!-- H2H: histórico por pessoa -->
-<div class="sheet-bg" id="h2hBg" hidden>
-  <div class="sheet h2h" role="dialog" aria-modal="true" aria-labelledby="h2hTitle">
+<!-- imagem para compartilhar (partida, H2H e resumo do mês) -->
+<div class="sheet-bg" id="shareBg" hidden>
+  <div class="sheet sharesheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
     <div class="sheet-head">
-      <div>
-        <h3 id="h2hTitle">H2H</h3>
-        <div class="total" id="h2hSub"></div>
-      </div>
-      <button type="button" class="close" id="h2hClose" aria-label="Fechar">×</button>
+      <div><h3 id="shareTitle">Compartilhar</h3><div class="total" id="shareSub">Pronta para o Story ou o WhatsApp</div></div>
+      <button type="button" class="close" id="shareClose" aria-label="Fechar">×</button>
     </div>
-    <div class="hseg mod" id="hMod" role="group" aria-label="Modalidade">
-      <button type="button" data-m="todas" aria-pressed="true">Todas</button>
-      <button type="button" data-m="simples" aria-pressed="false">Simples</button>
-      <button type="button" data-m="duplas" aria-pressed="false">Duplas</button>
+    <div class="sharewrap"><img id="shareImg" alt="Imagem para compartilhar"></div>
+    <div class="shareacts">
+      <button type="button" id="shareNative">Compartilhar</button>
+      <a class="sharedl" id="shareDl" download="zhen.jpg" href="#">Baixar imagem</a>
     </div>
-    <div class="surfrow">
-      <span class="label">Quadra</span>
-      <div class="surfchips" id="hSurf" role="group" aria-label="Filtrar por quadra"></div>
-    </div>
-    <div class="surfrow">
-      <span class="label">Tipo de jogo</span>
-      <div class="surfchips" id="hKind" role="group" aria-label="Filtrar por tipo de jogo"></div>
-    </div>
-    <div id="h2hHome" class="h2hcol">
-      <input id="hSearch" type="search" placeholder="Pesquisar pessoa" aria-label="Pesquisar pessoa" autocomplete="off">
-      <div class="hseg" role="group" aria-label="Mostrar">
-        <button type="button" data-f="contra" aria-pressed="true">Contra</button>
-        <button type="button" data-f="com" aria-pressed="false">Parceiros</button>
-      </div>
-      <div id="hList" class="h2hcol"></div>
-    </div>
-    <div id="h2hDetail" class="h2hcol" hidden>
-      <button type="button" class="ghost hback" id="hBack">‹ Todas as pessoas</button>
-      <div class="hname" id="hName"></div>
-      <div class="hstats" id="hStats"></div>
-      <button type="button" class="hverjogos" id="hVerJogos" aria-controls="hMatches" aria-expanded="false" hidden>Ver todos os jogos</button>
-      <ul class="list" id="hMatches" hidden></ul>
-    </div>
+    <p class="sharehint">No celular, você também pode tocar e segurar a imagem para salvar.</p>
+    <button type="button" class="ghost" id="shareVer" hidden>Ver minhas estatísticas</button>
   </div>
 </div>
 
-<!-- Janela do dia -->
-<div class="sheet-bg" id="statsBg" hidden>
-  <div class="sheet statsheet" role="dialog" aria-modal="true" aria-labelledby="statsTitle">
-    <div class="sheet-head">
-      <div><h3 id="statsTitle">Suas estatísticas</h3><div class="total" id="statsSub"></div></div>
-      <button type="button" class="close" id="statsClose" aria-label="Fechar">×</button>
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="label">Partidas</span><span class="firerow"><b id="tTotal">0</b><span class="fire" id="tFire" hidden></span></span></div>
-      <div class="stat win"><span class="label">Vitórias</span><b id="tWins">0</b></div>
-      <div class="stat"><span class="label">Derrotas</span><b id="tLoss">0</b></div>
-      <div class="stat" id="tEmpBox" hidden><span class="label">Empates</span><b id="tEmp">0</b></div>
-      <div class="stat win"><span class="label">% de vitórias</span><b id="tPct">–</b></div>
-      <div class="stat"><span class="label">% de derrotas</span><b id="tPctD">–</b></div>
-      <div class="stat" id="tPctEBox" hidden><span class="label">% de empates</span><b id="tPctE">–</b></div>
-      <div class="stat win" id="t1SetBox" hidden><span class="label">% de vitórias quando ganha o 1º set</span><b id="t1Set">–</b></div>
-      <div class="stat"><span class="label" id="tGamesLbl">Games vencidos</span><b id="tGames">–</b></div>
-      <div class="stat win"><span class="label" id="tGamesPctLbl">% de games vencidos</span><b id="tGamesPct">–</b></div>
-      <div class="stat"><span class="label">Sets vencidos</span><b id="tSets">–</b></div>
-      <div class="stat win"><span class="label">% de sets vencidos</span><b id="tSetsPct">–</b></div>
-    </div>
-  </div>
-</div>
 <div class="sheet-bg" id="matchBg" hidden>
   <div class="sheet mdet" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
     <button type="button" class="close mdet-close" id="mdClose" aria-label="Fechar">×</button>
@@ -2234,7 +2401,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   }
 
   /* ---------- abas ---------- */
-  const TABS = ["resultados", "calendario"];
+  const TABS = ["resultados", "calendario", "estatisticas"];
   function showTab() {
     let t = location.hash.slice(1);
     if (t === "tenis") t = "resultados";
@@ -2751,10 +2918,27 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     sets.forEach(([a, b]) => { if (a > b) me++; else if (b > a) op++; });
     return { sets, me, op, result: me > op ? "V" : op > me ? "D" : me > 0 ? "E" : "" };
   }
-  $("tScore").addEventListener("input", () => {
+  // desistência: quem desistiu perde, não importa o placar
+  let tDes = false, tDesQuem = "";
+  function aplicaDes() {
+    $("tDes").setAttribute("aria-pressed", String(tDes));
+    $("tDesQuem").hidden = !tDes;
+    if (!tDes) tDesQuem = "";
+    $("tDesQuem").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x.dataset.q === tDesQuem)));
+    previaPlacar();
+  }
+  function previaPlacar() {
     const p = parseScore($("tScore").value);
+    if (tDes) {
+      $("tPreview").textContent = !tDesQuem ? "Escolha quem desistiu." : tDesQuem === "eu" ? "Desistência sua: conta como derrota." : "Desistência do adversário: conta como vitória.";
+      return;
+    }
+    if (p.result === "E" && typeof tKind !== "undefined" && tKind === "torneio") { $("tPreview").textContent = "Em torneio não existe empate. Se alguém desistiu, marque Desistência."; return; }
     $("tPreview").textContent = p.result === "E" ? `Empate: ${p.me} set a ${p.op}` : p.result ? `${resNome(p.result)} por ${Math.max(p.me, p.op)} sets a ${Math.min(p.me, p.op)}` : (p.sets.length ? "Confira o placar" : "");
-  });
+  }
+  $("tScore").addEventListener("input", previaPlacar);
+  $("tDes").addEventListener("click", () => { tDes = !tDes; aplicaDes(); });
+  $("tDesQuem").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (!b) return; tDesQuem = b.dataset.q; aplicaDes(); });
   /* esporte escolhido e calendário onde a partida é lançada */
   const BASE_SPORTS = ["Tênis", "Beach tennis", "Padel", "Pickleball", "Squash", "Badminton", "Tênis de mesa"];
   let curSport = "Tênis";
@@ -2897,7 +3081,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   // tema do pingue-pongue: só na aba Resultados, com esse esporte escolhido
   function applySportTheme() {
     try {
-      const onRes = !$("tab-resultados").hidden;
+      const onRes = !$("tab-resultados").hidden || !$("tab-estatisticas").hidden;
       document.body.classList.toggle("cal-brasa", !onRes);   // fundo "Brasa" só na aba Calendário
       document.body.classList.toggle("theme-pingpong", onRes && isPingPong());
       document.body.classList.toggle("theme-tenis", onRes && !allSports && (curSport || "").toLowerCase() === "tênis");
@@ -2918,7 +3102,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const b = e.target.closest("button[data-k]"); if (!b) return;
     tKind = b.dataset.k;
     $("tKind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x.dataset.k === tKind));
-    applyPodium();
+    applyPodium(); previaPlacar();
   });
   // campeão (dourado) ou vice (prata): só para torneio; tocar de novo desmarca
   let tPodium = "";
@@ -2932,6 +3116,8 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     tPodium = tPodium === b.dataset.p ? "" : b.dataset.p;
     applyPodium();
   });
+  const desNome = (r) => (r && r.desistencia === "eu" ? "Você desistiu" : r && r.desistencia === "adversario" ? "Adversário desistiu" : "");
+  const desTag = (r) => (desNome(r) ? `<span class="dtag">${desNome(r)}</span>` : "");
   const podiumOf = (r) => (r && (r.colocacao === "campeao" || r.colocacao === "vice") ? r.colocacao : "");
   const podiumTag = (r) => podiumOf(r) ? `<span class="ptag ${podiumOf(r)}"><span class="medal" aria-hidden="true"></span>${podiumOf(r) === "campeao" ? "Campeão" : "Vice"}</span>` : "";
 
@@ -2946,7 +3132,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   let h2hKind = "todos";
   const kindOk = (r) => h2hKind === "todos" || kindOf(r) === h2hKind;
   const norm = (n) => (n || "").trim().toLowerCase();
-  function sportMatches() { return data.tenis.filter(inView); }
+  function sportMatches() { return data.tenis.filter(inView).filter(perOk); }
   function people(kind) {
     const map = new Map();
     for (const r of sportMatches()) {
@@ -3018,9 +3204,11 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       ${(() => { const p = primeiroSet(contra); return p.t ? `<div class="stat win"><span class="label">% de vitórias quando ganha o 1º set</span><b>${pctDe(p.v, p.t)} <small class="h2hsub">${p.v} de ${p.t}</small></b></div>` : ""; })()}
       ${(() => { if (!contra.length) return ""; const g = gamesSets(contra);
         return `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos jogando contra</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat win"><span class="label">% de ${g.pontos ? "pontos" : "games"} vencidos jogando contra</span><b>${pctDe(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos jogando contra</span><b>${fracHTML(g.sw, g.st)}</b></div><div class="stat win"><span class="label">% de sets vencidos jogando contra</span><b>${pctDe(g.sw, g.st)}</b></div>`; })()}
+      ${tieH2H(contra, "jogando contra")}
       ${com.length ? `<div class="stat win"><span class="label">Vitórias juntos nas duplas</span><b>${vp}</b></div><div class="stat"><span class="label">Derrotas juntos nas duplas</span><b>${dp}</b></div>${ep ? `<div class="stat"><span class="label">Empates juntos nas duplas</span><b>${ep}</b></div>` : ""}<div class="stat win"><span class="label">% de vitórias juntos</span><b>${pctDe(vp, com.length)}</b></div><div class="stat"><span class="label">% de derrotas juntos</span><b>${pctDe(dp, com.length)}</b></div>${ep ? `<div class="stat"><span class="label">% de empates juntos</span><b>${pctDe(ep, com.length)}</b></div>` : ""}` : ""}
       ${(() => { if (!com.length) return ""; const g = gamesSets(com);
-        return `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos jogando juntos</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat win"><span class="label">% de ${g.pontos ? "pontos" : "games"} vencidos jogando juntos</span><b>${pctDe(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos jogando juntos</span><b>${fracHTML(g.sw, g.st)}</b></div><div class="stat win"><span class="label">% de sets vencidos jogando juntos</span><b>${pctDe(g.sw, g.st)}</b></div>`; })()}`;
+        return `<div class="stat"><span class="label">${g.pontos ? "Pontos" : "Games"} vencidos jogando juntos</span><b>${fracHTML(g.gw, g.gt)}</b></div><div class="stat win"><span class="label">% de ${g.pontos ? "pontos" : "games"} vencidos jogando juntos</span><b>${pctDe(g.gw, g.gt)}</b></div><div class="stat"><span class="label">Sets vencidos jogando juntos</span><b>${fracHTML(g.sw, g.st)}</b></div><div class="stat win"><span class="label">% de sets vencidos jogando juntos</span><b>${pctDe(g.sw, g.st)}</b></div>`; })()}
+      ${com.length ? tieH2H(com, "jogando juntos") : ""}`;
     const all = [...contra.map((r) => ({ r, rel: "contra" })), ...com.map((r) => ({ r, rel: "com" }))]
       .sort((a, b) => (b.r.data || "").localeCompare(a.r.data || "") || (b.r.criado || 0) - (a.r.criado || 0));
     $("hMatches").innerHTML = all.length ? all.map(({ r, rel }) => {
@@ -3053,21 +3241,11 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   }
   function openH2H(person) {
     h2hPerson = person || null;
-    $("h2hBg").hidden = false;
-    renderH2H();
-    setTimeout(() => (h2hPerson ? $("hBack") : $("hSearch")).focus({ preventScroll: true }), 30);
+    eView = "h2h";
+    if (location.hash !== "#estatisticas") { location.hash = "#estatisticas"; showTab(); }
+    renderTennis();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
-  function openStats() { $("statsSub").textContent = allSports ? "Todos os esportes" : curSport; $("statsBg").hidden = false; }
-  function closeStats() { $("statsBg").hidden = true; $("statsOpen").focus({ preventScroll: true }); }
-  $("statsOpen").addEventListener("click", openStats);
-  $("statsClose").addEventListener("click", closeStats);
-  $("statsBg").addEventListener("click", (e) => { if (e.target === $("statsBg")) closeStats(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("statsBg").hidden) closeStats(); });
-  function closeH2H() { $("h2hBg").hidden = true; h2hPerson = null; $("h2hOpen").focus({ preventScroll: true }); }
-  $("h2hOpen").addEventListener("click", () => { $("hSearch").value = ""; openH2H(); });
-  $("h2hClose").addEventListener("click", closeH2H);
-  $("h2hBg").addEventListener("click", (e) => { if (e.target === $("h2hBg")) closeH2H(); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("h2hBg").hidden) closeH2H(); });
   $("hSearch").addEventListener("input", renderH2H);
   $("hKind").addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (b) { h2hKind = b.dataset.k; renderH2H(); } });
   $("hSurf").addEventListener("click", (e) => { const b = e.target.closest("button[data-q]"); if (b) { h2hSurf = b.dataset.q; renderH2H(); } });
@@ -3075,6 +3253,481 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   document.querySelector("#h2hHome .hseg").addEventListener("click", (e) => { const b = e.target.closest("button[data-f]"); if (b) { h2hFilter = b.dataset.f; renderH2H(); } });
   $("hList").addEventListener("click", (e) => { const b = e.target.closest("button[data-p]"); if (b) { h2hPerson = b.dataset.p; renderH2H(); $("hBack").focus({ preventScroll: true }); } });
   $("hBack").addEventListener("click", () => { h2hPerson = null; renderH2H(); $("hSearch").focus({ preventScroll: true }); });
+
+  /* ---------- ABA ESTATÍSTICAS ---------- */
+  let eView = "geral";
+  try { eView = localStorage.getItem("zhen_eview") === "h2h" ? "h2h" : "geral"; } catch {}
+  const PERIODOS = [["semana", "Esta semana"], ["mes", "Este mês"], ["ano", "Este ano"], ["sempre", "Sempre"]];
+  let ePer = "sempre";
+  try { const p = localStorage.getItem("zhen_periodo"); if (PERIODOS.some(([k]) => k === p)) ePer = p; } catch {}
+  const perInicio = (k) => {
+    const h = new Date();
+    if (k === "semana") return weekStart(h);
+    if (k === "mes") return iso(new Date(h.getFullYear(), h.getMonth(), 1));
+    if (k === "ano") return `${h.getFullYear()}-01-01`;
+    return "";
+  };
+  const perOkK = (k) => { const ini = perInicio(k); return (r) => !ini || (r.data || "") >= ini; };
+  function perOk(r) { return perOkK(ePer)(r); }
+  const perNome = () => (PERIODOS.find(([k]) => k === ePer) || [])[1] || "Sempre";
+  let eMes = new Date(now.getFullYear(), now.getMonth(), 1);
+  // filtros dos números gerais: tipo de jogo e modalidade
+  let gTipo = "todos", gMod = "todas", gQuadra = "todas";
+  const gOk = (r) => (gTipo === "todos" || kindOf(r) === gTipo) && (gMod === "todas" || modOf(r) === gMod) && (gQuadra === "todas" || courtOf(r) === gQuadra);
+  const mesKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  const desc = (a, b) => (b.data || "").localeCompare(a.data || "") || (b.criado || 0) - (a.criado || 0);
+  const advTxt = (r) => [r.adversario, r.modalidade === "Duplas" ? r.adversario2 : ""].filter(Boolean).map((n) => esc(n.trim())).join(" e ") || "adversário";
+  const vdeCurto = (c) => `${c.v}V ${c.d}D${c.e ? ` ${c.e}E` : ""}`;
+
+  // barra com preenchimento: nome, V/D e % de vitórias
+  function ebar(nome, rows) {
+    const c = contaVDE(rows), p = c.t ? Math.round((c.v / c.t) * 100) : 0;
+    return `<div class="ebar"><div class="ebar-top"><span class="ebar-n">${esc(nome)}</span><span class="ebar-v"><small>${vdeCurto(c)}</small><b>${pctDe(c.v, c.t)}</b></span></div><div class="ebar-track"><i style="width:${p}%"></i></div></div>`;
+  }
+  function ebarFrac(nome, v, t) {
+    const p = t ? Math.round((v / t) * 100) : 0;
+    return `<div class="ebar"><div class="ebar-top"><span class="ebar-n">${esc(nome)}</span><span class="ebar-v"><small>${v} de ${t}</small><b>${pctDe(v, t)}</b></span></div><div class="ebar-track"><i style="width:${p}%"></i></div></div>`;
+  }
+  const vazio = (t) => `<div class="evazio">${t}</div>`;
+
+  // tie-breaks: sets 7-6, super tie-break (último set até 10) e 3º set decisivo
+  // tie-breaks no H2H: % e "X de Y", um quadro para cada tipo que já aconteceu
+  function tieH2H(rows, rel) {
+    const t = tieStats(rows);
+    const q = (nome, v, n) => n ? `<div class="stat win"><span class="label">% de ${nome} vencidos ${rel}</span><b>${pctDe(v, n)} <small class="h2hsub">${v} de ${n}</small></b></div>` : "";
+    return q("tie-breaks (7-6)", t.tv, t.tj) + q("super tie-breaks", t.sv, t.sj) + q("sets decisivos (3º set)", t.dv, t.dj);
+  }
+  function tieStats(rows) {
+    let tj = 0, tv = 0, sj = 0, sv = 0, dj = 0, dv = 0;
+    const games = rows.filter((r) => !porPontos(r));
+    for (const r of games) {
+      const sets = parseScore(r.placar).sets;
+      sets.forEach(([a, b], i) => {
+        const hi = Math.max(a, b), lo = Math.min(a, b);
+        if (sets.length >= 2 && i === sets.length - 1 && hi >= 10) { sj++; if (a > b) sv++; return; }
+        if (hi === 7 && lo === 6) { tj++; if (a > b) tv++; }
+      });
+      if (sets.length === 3 && !setPelaMetade(r, sets, 2)) { const [a, b] = sets[2]; if (a !== b) { dj++; if (a > b) dv++; } }
+    }
+    return { tj, tv, sj, sv, dj, dv, aplica: games.length > 0 };
+  }
+
+  function contaPessoas(rows, campo) {
+    const map = new Map();
+    for (const r of rows) {
+      const nomes = campo === "parceiro" ? [r.parceiro] : [r.adversario, r.adversario2];
+      for (const n of nomes) {
+        if (!norm(n)) continue;
+        const k = norm(n);
+        if (!map.has(k)) map.set(k, { nome: n.trim(), v: 0, d: 0, e: 0, t: 0 });
+        const p = map.get(k); p.t++;
+        if (r.resultado === "V") p.v++; else if (r.resultado === "D") p.d++; else if (r.resultado === "E") p.e++;
+      }
+    }
+    return [...map.values()];
+  }
+  const margem = (r) => { const g = gamesSets([r]); return g.gw - (g.gt - g.gw); };
+
+  function recordes(rows) {
+    const out = [];
+    const asc = rows.slice().reverse();
+    let cur = 0, best = 0, ini = null, bIni = null, bFim = null;
+    for (const r of asc) { if (r.resultado === "V") { if (!cur) ini = r; cur++; if (cur > best) { best = cur; bIni = ini; bFim = r; } } else cur = 0; }
+    let atual = 0; for (const r of rows) { if (r.resultado === "V") atual++; else break; }
+    out.push({ label: "Maior sequência de vitórias", val: best ? `<em>${best}</em> ${best === 1 ? "vitória" : "vitórias"}` : "–",
+      sub: best > 1 ? `de ${brDate(bIni.data)} a ${brDate(bFim.data)}` : best ? brDate(bIni.data) : "Ainda sem vitórias" });
+    out.push({ label: "Sequência atual", val: atual ? `<em>${atual}</em> ${atual === 1 ? "vitória" : "vitórias"}${atual >= 2 ? " 🔥" : ""}` : "0",
+      sub: atual ? "seguidas, até o último jogo" : rows[0] ? `último jogo: ${resNome(rows[0].resultado).toLowerCase()}` : "" });
+    const vit = rows.filter((r) => r.resultado === "V");
+    const folga = vit.slice().sort((a, b) => margem(b) - margem(a) || desc(a, b))[0];
+    out.push(folga ? { id: folga.id, label: "Vitória mais tranquila", val: esc(folga.placar), sub: `vs ${advTxt(folga)} · ${brDate(folga.data)}` }
+      : { label: "Vitória mais tranquila", val: "–", sub: "Ainda sem vitórias" });
+    const viradas = vit.map((r) => ({ r, s1: parseScore(r.placar).sets[0] })).filter((x) => x.s1 && x.s1[1] > x.s1[0])
+      .sort((a, b) => (b.s1[1] - b.s1[0]) - (a.s1[1] - a.s1[0]) || desc(a.r, b.r));
+    out.push(viradas.length ? { id: viradas[0].r.id, label: "Maior virada", val: esc(viradas[0].r.placar), sub: `perdeu o 1º set e venceu · vs ${advTxt(viradas[0].r)}${viradas.length > 1 ? ` · ${viradas.length} viradas no total` : ""}` }
+      : { label: "Maior virada", val: "–", sub: "Nenhuma vitória depois de perder o 1º set" });
+    const adv = contaPessoas(rows, "adv");
+    const freg = adv.filter((p) => p.v).sort((a, b) => b.v - a.v || a.d - b.d)[0];
+    out.push(freg ? { person: freg.nome, label: "Quem você mais venceu", val: esc(freg.nome), sub: `${freg.v} ${freg.v === 1 ? "vitória" : "vitórias"} · ${vdeCurto(freg)}` }
+      : { label: "Quem você mais venceu", val: "–", sub: "Ainda sem vitórias" });
+    const rival = adv.filter((p) => p.t >= 2 && p.d).sort((a, b) => a.v / a.t - b.v / b.t || b.d - a.d || b.t - a.t)[0];
+    out.push(rival ? { person: rival.nome, label: "Rival mais difícil", val: esc(rival.nome), sub: `${vdeCurto(rival)} · ${pctDe(rival.v, rival.t)} de vitórias` }
+      : { label: "Rival mais difícil", val: "–", sub: "Aparece com 2 jogos ou mais contra alguém que já te venceu" });
+    const mais = adv.slice().sort((a, b) => b.t - a.t || b.v - a.v)[0];
+    if (mais && mais.t >= 2) out.push({ person: mais.nome, label: "Mais enfrentado", val: esc(mais.nome), sub: `${mais.t} jogos · ${vdeCurto(mais)}` });
+    const parc = contaPessoas(rows, "parceiro").filter((p) => p.t >= 2).sort((a, b) => b.v / b.t - a.v / a.t || b.v - a.v)[0];
+    if (parc) out.push({ person: parc.nome, label: "Melhor parceiro de duplas", val: esc(parc.nome), sub: `${vdeCurto(parc)} juntos · ${pctDe(parc.v, parc.t)}` });
+    const torneio = rows.filter((r) => kindOf(r) === "torneio");
+    if (torneio.length) {
+      const camp = torneio.filter((r) => podiumOf(r) === "campeao").length, vice = torneio.filter((r) => podiumOf(r) === "vice").length;
+      out.push({ label: "Títulos em torneios", val: `🏆 <em>${camp}</em>`, sub: `${vice} ${vice === 1 ? "vice" : "vices"} · ${torneio.length} ${torneio.length === 1 ? "jogo" : "jogos"} de torneio` });
+    }
+    const meses = new Map();
+    for (const r of rows) { const k = (r.data || "").slice(0, 7); if (k) meses.set(k, (meses.get(k) || 0) + 1); }
+    const mm = [...meses].sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0];
+    if (mm) { const [y, m] = mm[0].split("-").map(Number); out.push({ label: "Mês com mais jogos", val: `<em>${mm[1]}</em> ${mm[1] === 1 ? "jogo" : "jogos"}`, sub: `${MESES[m - 1]} de ${y}` }); }
+    return out;
+  }
+
+  // resumo de um mês (com o mês anterior para comparar)
+  function resumoMes(mes, rowsAll) {
+    const k = mesKey(mes);
+    const rows = rowsAll.filter((r) => (r.data || "").startsWith(k)).sort(desc);
+    const c = contaVDE(rows);
+    let cur = 0, best = 0; for (const r of rows.slice().reverse()) { if (r.resultado === "V") best = Math.max(best, ++cur); else cur = 0; }
+    const dias = new Set(data.atividades.filter((a) => (a.data || "").startsWith(k)).map((a) => a.data)).size;
+    const ant = new Date(mes.getFullYear(), mes.getMonth() - 1, 1);
+    const ca = contaVDE(rowsAll.filter((r) => (r.data || "").startsWith(mesKey(ant))));
+    const mais = contaPessoas(rows, "adv").sort((a, b) => b.t - a.t || b.v - a.v)[0] || null;
+    const camp = rows.filter((r) => podiumOf(r) === "campeao").length;
+    return { k, mes, ant, rows, c, best, dias, ca, mais, camp };
+  }
+  const nomeMes = (d) => `${MESES[d.getMonth()]} de ${d.getFullYear()}`;
+
+  function renderStatsTab() {
+    // esportes
+    const todas = data.tenis;
+    const sports = sportList().filter((n) => n === curSport || todas.some((r) => sportOf(r) === n));
+    $("eSport").innerHTML = [["__todos", "Todos", todas.length], ...sports.map((n) => [n, n, todas.filter((r) => sportOf(r) === n).length])]
+      .map(([k, t, n]) => `<button type="button" data-s="${esc(k)}" aria-pressed="${k === "__todos" ? allSports : !allSports && k === curSport}">${esc(t)}<small>${n}</small></button>`).join("");
+    const base = todas.filter(inView);
+    $("ePer").innerHTML = PERIODOS.map(([k, t]) => `<button type="button" data-p="${k}" aria-pressed="${ePer === k}">${t}<small>${base.filter(perOkK(k)).length}</small></button>`).join("");
+    document.querySelectorAll("#eView button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === eView));
+    $("eGeral").hidden = eView !== "geral";
+    $("h2hBg").hidden = eView !== "h2h";
+    const rows = base.filter(perOk).sort(desc);
+    const semJogos = vazio(`Nenhuma partida ${ePer === "sempre" ? "registrada" : perNome().toLowerCase()}${allSports ? "" : ` no ${esc(curSport)}`}.`);
+
+    // por quadra
+    const order = courtsFor(curSport);
+    const quadras = [...new Set(rows.map(courtOf).filter(Boolean))].sort((a, b) => ((order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99)) || a.localeCompare(b, "pt"));
+    $("eQuadra").innerHTML = quadras.length ? quadras.map((q) => ebar(courtLabel(q), rows.filter((r) => courtOf(r) === q))).join("") : semJogos;
+    // por esporte (só em "Todos")
+    $("eEsporteCard").hidden = !allSports;
+    if (allSports) {
+      const es = sportList().filter((n) => rows.some((r) => sportOf(r) === n));
+      $("eEsporte").innerHTML = es.length ? es.map((n) => ebar(n, rows.filter((r) => sportOf(r) === n))).join("") : semJogos;
+    }
+    // filtros dos números gerais: as quadras são as do esporte escolhido (e as que já têm jogo)
+    const ordQ = courtsFor(curSport);
+    const qs = [...new Set([...(allSports ? [] : ordQ), ...base.map(courtOf).filter(Boolean)])]
+      .filter((q) => allSports || !(curSport.toLowerCase() === "padel" && q === "Coberta"))
+      .sort((x, y) => ((ordQ.indexOf(x) + 1 || 99) - (ordQ.indexOf(y) + 1 || 99)) || x.localeCompare(y, "pt"));
+    if (gQuadra !== "todas" && !qs.includes(gQuadra)) gQuadra = "todas";
+    const qOpts = ["todas", ...qs];
+    if ([...$("gQuadra").options].map((o) => o.value).join("|") !== qOpts.join("|"))
+      $("gQuadra").innerHTML = qOpts.map((q) => `<option value="${esc(q)}">${q === "todas" ? "Todas" : esc(courtLabel(q))}</option>`).join("");
+    $("gTipo").value = gTipo; $("gMod").value = gMod; $("gQuadra").value = gQuadra;
+    $("statsSub").textContent = [allSports ? "Todos os esportes" : curSport, perNome(), gTipo === "todos" ? "" : gTipo === "torneio" ? "Torneio" : "Treino", gMod === "todas" ? "" : gMod === "simples" ? "Simples" : "Duplas", gQuadra === "todas" ? "" : courtLabel(gQuadra)].filter(Boolean).join(" · ");
+    // tie-breaks
+    const t = tieStats(rows);
+    $("eTieCard").hidden = rows.length > 0 && !t.aplica;
+    $("eTie").innerHTML = !rows.length ? semJogos
+      : !(t.tj || t.sj || t.dj) ? vazio("Nenhum tie-break no período. Sets 7-6 e super tie-breaks (10 pontos) aparecem aqui.")
+      : [t.tj ? ebarFrac("Tie-breaks (sets 7-6)", t.tv, t.tj) : "", t.sj ? ebarFrac("Super tie-breaks", t.sv, t.sj) : "", t.dj ? ebarFrac("Sets decisivos (3º set)", t.dv, t.dj) : ""].join("");
+    // recordes
+    $("eRec").innerHTML = rows.length ? recordes(rows).map((o) => {
+      const tag = o.id || o.person ? "button" : "div";
+      return `<${tag}${tag === "button" ? ' type="button"' : ""} class="erec"${o.id ? ` data-id="${esc(o.id)}"` : ""}${o.person ? ` data-p="${esc(o.person)}"` : ""}><span>${o.label}</span><b>${o.val}</b>${o.sub ? `<small>${o.sub}</small>` : ""}</${tag}>`;
+    }).join("") : semJogos;
+    // resumo do mês (usa o mês escolhido, não o período)
+    const atual = new Date(now.getFullYear(), now.getMonth(), 1);
+    if (eMes > atual) eMes = atual;
+    $("eMesNome").textContent = nomeMes(eMes).replace(/^./, (ch) => ch.toUpperCase());
+    $("eMesNext").disabled = eMes.getTime() >= atual.getTime();
+    const rm = resumoMes(eMes, base);
+    const c = rm.c;
+    const delta = c.t && rm.ca.t ? Math.round((c.v / c.t) * 100) - Math.round((rm.ca.v / rm.ca.t) * 100) : null;
+    $("eResumo").innerHTML = c.t ? `<div class="eres">
+        <div><strong>${c.t}</strong><span>Jogos</span></div>
+        <div class="w"><strong>${c.v}</strong><span>Vitórias</span></div>
+        <div><strong>${c.d}</strong><span>Derrotas</span></div>
+        <div class="w"><strong>${pctDe(c.v, c.t)}</strong><span>% vitórias</span></div>
+        <div><strong>${rm.best}${rm.best >= 2 ? "🔥" : ""}</strong><span>Melhor sequência</span></div>
+        <div><strong>${rm.dias}</strong><span>Dias ativos</span></div>
+      </div>
+      <p class="eresnota">${[
+        c.e ? `${c.e} ${c.e === 1 ? "empate" : "empates"}.` : "",
+        delta === null ? "" : delta === 0 ? `Mesma % de vitórias de ${MESES[rm.ant.getMonth()]}.` : `Sua % de vitórias ${delta > 0 ? "subiu" : "caiu"} <b>${Math.abs(delta)} ${Math.abs(delta) === 1 ? "ponto" : "pontos"}</b> em relação a ${MESES[rm.ant.getMonth()]}.`,
+        rm.mais && rm.mais.t >= 2 ? `Mais enfrentado: <b>${esc(rm.mais.nome)}</b> (${rm.mais.t} jogos).` : "",
+        rm.camp ? `🏆 ${rm.camp} ${rm.camp === 1 ? "título" : "títulos"} no mês.` : "",
+      ].filter(Boolean).join(" ")}</p>`
+      : vazio(`Nenhuma partida em ${nomeMes(eMes)}${allSports ? "" : ` no ${esc(curSport)}`}.${rm.dias ? ` Você teve ${rm.dias} ${rm.dias === 1 ? "dia ativo" : "dias ativos"} no calendário.` : ""}`);
+    $("eResumoShare").hidden = !c.t;
+    checaResumoMes();
+  }
+
+  $("eView").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-v]"); if (!b) return;
+    eView = b.dataset.v; try { localStorage.setItem("zhen_eview", eView); } catch {}
+    renderTennis();
+  });
+  $("eSport").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-s]"); if (!b) return;
+    if (b.dataset.s === "__todos") allSports = true;
+    else { allSports = false; curSport = b.dataset.s; try { localStorage.setItem("zhen_esporte", curSport); } catch {} }
+    try { localStorage.setItem("zhen_todos", allSports ? "1" : "0"); } catch {}
+    renderTennis();
+  });
+  $("ePer").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-p]"); if (!b) return;
+    ePer = b.dataset.p; try { localStorage.setItem("zhen_periodo", ePer); } catch {}
+    renderTennis();
+  });
+  $("gTipo").addEventListener("change", () => { gTipo = $("gTipo").value; renderTennis(); });
+  $("gMod").addEventListener("change", () => { gMod = $("gMod").value; renderTennis(); });
+  $("gQuadra").addEventListener("change", () => { gQuadra = $("gQuadra").value; renderTennis(); });
+  $("eMesPrev").addEventListener("click", () => { eMes = new Date(eMes.getFullYear(), eMes.getMonth() - 1, 1); renderStatsTab(); });
+  $("eMesNext").addEventListener("click", () => { eMes = new Date(eMes.getFullYear(), eMes.getMonth() + 1, 1); renderStatsTab(); });
+  $("eRec").addEventListener("click", (e) => {
+    const b = e.target.closest(".erec[data-id], .erec[data-p]"); if (!b) return;
+    if (b.dataset.id) abrirPartida(b.dataset.id);
+    else { $("hSearch").value = ""; openH2H(b.dataset.p); }
+  });
+  $("eResumoShare").addEventListener("click", () => cartaoResumo(eMes, false));
+  $("hShare").addEventListener("click", () => cartaoH2H());
+
+  /* ---------- imagens para compartilhar (formato Story, 1080 x 1920) ---------- */
+  const CW = 1080, CH = 1920, RED = "#e3202f";
+  const DISP = '"Big Shoulders Display", "Arial Narrow", Impact, sans-serif', BODY = 'Manrope, system-ui, -apple-system, sans-serif', MONO = '"JetBrains Mono", ui-monospace, monospace';
+  const meuNomeTxt = () => { const n = perfilNome(); return n && n !== "Seu perfil" ? n : "Você"; };
+  function rr(x, X, Y, w, h, r) { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else { x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); } }
+  // texto que cabe na largura: diminui a letra e, se ainda não couber, corta com reticências
+  function caber(x, txt, peso, tam, fam, maxW, min = 28) {
+    let s = tam; x.font = `${peso} ${s}px ${fam}`;
+    while (s > min && x.measureText(txt).width > maxW) { s -= 4; x.font = `${peso} ${s}px ${fam}`; }
+    if (x.measureText(txt).width > maxW) { while (txt.length > 1 && x.measureText(txt + "…").width > maxW) txt = txt.slice(0, -1); txt += "…"; }
+    return txt;
+  }
+  async function novoCartao() {
+    try { await Promise.all([`900 120px ${DISP}`, `800 120px ${DISP}`, `700 40px ${BODY}`, `600 40px ${BODY}`, `700 40px ${MONO}`].map((f) => document.fonts.load(f))); } catch {}
+    const c = document.createElement("canvas"); c.width = CW; c.height = CH;
+    const x = c.getContext("2d");
+    x.fillStyle = "#050506"; x.fillRect(0, 0, CW, CH);
+    let g = x.createRadialGradient(CW * 0.9, 80, 0, CW * 0.9, 80, 1000); g.addColorStop(0, "rgba(227,32,47,.5)"); g.addColorStop(1, "rgba(227,32,47,0)"); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
+    g = x.createRadialGradient(0, CH, 0, 0, CH, 900); g.addColorStop(0, "rgba(227,32,47,.3)"); g.addColorStop(1, "rgba(227,32,47,0)"); x.fillStyle = g; x.fillRect(0, 0, CW, CH);
+    x.save(); x.globalAlpha = 0.045; x.strokeStyle = "#fff"; x.lineWidth = 2;
+    for (let i = -CH; i < CW; i += 46) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + CH, CH); x.stroke(); }
+    x.restore();
+    x.textBaseline = "alphabetic";
+    return { c, x };
+  }
+  function topo(x, etiqueta) {
+    x.textAlign = "left"; x.font = `900 92px ${DISP}`; x.fillStyle = "#fff"; x.fillText("ZHEN", 80, 160);
+    const w = x.measureText("ZHEN").width; x.fillStyle = RED; x.fillText(".", 80 + w + 2, 160);
+    if (etiqueta) {
+      const t = caber(x, etiqueta.toUpperCase(), 700, 30, BODY, 520);
+      x.font = x.font; const tw = x.measureText(t).width;
+      rr(x, CW - 80 - tw - 56, 104, tw + 56, 66, 33); x.fillStyle = "rgba(255,255,255,.08)"; x.fill(); x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = "#fff"; x.textAlign = "right"; x.fillText(t, CW - 80 - 28, 148); x.textAlign = "left";
+    }
+  }
+  function rodape(x) {
+    x.strokeStyle = "rgba(255,255,255,.14)"; x.lineWidth = 2; x.beginPath(); x.moveTo(80, CH - 170); x.lineTo(CW - 80, CH - 170); x.stroke();
+    x.textAlign = "left"; x.fillStyle = "rgba(255,255,255,.62)"; x.font = `600 34px ${BODY}`; x.fillText("Acompanhe sua evolução jogo a jogo", 80, CH - 100);
+    x.textAlign = "right"; x.font = `900 52px ${DISP}`; x.fillStyle = "#fff"; x.fillText("ZHEN", CW - 80 - 16, CH - 96); x.fillStyle = RED; x.fillText(".", CW - 80, CH - 96); x.textAlign = "left";
+  }
+  // linha com rótulo, valor e barra fina embaixo
+  function linhaBarra(x, Y, rotulo, valor, frac) {
+    x.textAlign = "left"; x.fillStyle = "rgba(255,255,255,.7)"; x.font = `700 32px ${BODY}`; x.fillText(rotulo.toUpperCase(), 80, Y);
+    x.textAlign = "right"; x.fillStyle = "#fff"; x.font = `900 64px ${DISP}`; x.fillText(valor, CW - 80, Y + 4); x.textAlign = "left";
+    rr(x, 80, Y + 28, CW - 160, 12, 6); x.fillStyle = "rgba(255,255,255,.1)"; x.fill();
+    if (frac > 0) { rr(x, 80, Y + 28, Math.max(12, (CW - 160) * Math.min(1, frac)), 12, 6); x.fillStyle = RED; x.fill(); }
+  }
+  const carregaImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+
+  async function cartaoPartida(r) {
+    const { c, x } = await novoCartao();
+    const esporte = sportOf(r), duplas = r.modalidade === "Duplas";
+    const sets = parseScore(r.placar).sets;
+    topo(x, `${esporte} · ${duplas ? "Duplas" : "Simples"}`);
+    const foto = r.foto ? await carregaImg(r.foto) : null;
+    let Y;
+    if (foto) {
+      const fx = 80, fy = 220, fw = CW - 160, fh = 760;
+      x.save(); rr(x, fx, fy, fw, fh, 44); x.clip();
+      const k = Math.max(fw / foto.naturalWidth, fh / foto.naturalHeight), w = foto.naturalWidth * k, h = foto.naturalHeight * k;
+      x.drawImage(foto, fx + (fw - w) / 2, fy + (fh - h) / 2, w, h);
+      const g = x.createLinearGradient(0, fy + fh * 0.55, 0, fy + fh); g.addColorStop(0, "rgba(5,5,6,0)"); g.addColorStop(1, "rgba(5,5,6,.85)"); x.fillStyle = g; x.fillRect(fx, fy, fw, fh);
+      x.restore();
+      Y = 1180;
+    } else Y = 560;
+    const cor = r.resultado === "V" ? RED : "#fff";
+    x.fillStyle = cor; x.textAlign = "left";
+    x.fillText(caber(x, resNome(r.resultado).toUpperCase() || "PARTIDA", 900, foto ? 210 : 260, DISP, CW - 160), 74, Y);
+    const opps = [r.adversario, duplas ? r.adversario2 : ""].filter(Boolean).map((n) => n.trim()).join(" e ") || "Adversário";
+    x.fillStyle = "#fff"; x.fillText(caber(x, `vs ${opps}`, 700, 64, BODY, CW - 160), 80, Y + 100);
+    const d = r.data ? parseISO(r.data) : null;
+    x.fillStyle = "rgba(255,255,255,.6)"; x.font = `600 36px ${BODY}`;
+    x.fillText(d ? `${SEMANA[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}` : "", 80, Y + 160);
+    // placar
+    const bY = Y + 210, rowH = 124, bW = CW - 160;
+    rr(x, 80, bY, bW, rowH * 2 + 16, 30); x.fillStyle = "rgba(255,255,255,.06)"; x.fill(); x.strokeStyle = "rgba(255,255,255,.16)"; x.lineWidth = 2; x.stroke();
+    const eu = duplas && r.parceiro ? `${meuNomeTxt()} e ${r.parceiro.trim()}` : meuNomeTxt();
+    const colW = 100, nSets = Math.max(1, sets.length), nomeW = bW - 60 - colW * nSets;
+    [[eu, 0, r.resultado === "V"], [opps, 1, r.resultado === "D"]].forEach(([nome, lado, venceu], i) => {
+      const ry = bY + 8 + i * rowH + rowH / 2 + 18;
+      x.textAlign = "left"; x.fillStyle = venceu ? "#fff" : "rgba(255,255,255,.72)";
+      x.fillText(caber(x, nome, 700, 44, BODY, nomeW - 20, 26), 110, ry);
+      sets.forEach(([a, b], j) => {
+        const mine = lado === 0 ? a : b, other = lado === 0 ? b : a;
+        x.textAlign = "center"; x.font = `900 84px ${DISP}`; x.fillStyle = mine > other ? (lado === 0 ? RED : "#fff") : "rgba(255,255,255,.38)";
+        x.fillText(String(mine), 80 + bW - 30 - colW * (nSets - j) + colW / 2, ry + 12);
+      });
+    });
+    x.strokeStyle = "rgba(255,255,255,.12)"; x.beginPath(); x.moveTo(110, bY + 8 + rowH); x.lineTo(80 + bW - 30, bY + 8 + rowH); x.stroke();
+    x.textAlign = "left";
+    // etiquetas
+    const tags = [courtOf(r), kindOf(r) === "torneio" ? "Torneio" : "Jogo treino", podiumOf(r) === "campeao" ? "🏆 Campeão" : podiumOf(r) === "vice" ? "🥈 Vice" : "", desNome(r)].filter(Boolean);
+    let tx = 80; const tY = bY + rowH * 2 + 60;
+    x.font = `700 30px ${BODY}`;
+    tags.forEach((t) => { const w = x.measureText(t).width + 48; rr(x, tx, tY, w, 60, 30); x.fillStyle = "rgba(227,32,47,.16)"; x.fill(); x.strokeStyle = "rgba(227,32,47,.6)"; x.lineWidth = 2; x.stroke(); x.fillStyle = "#fff"; x.fillText(t, tx + 24, tY + 40); tx += w + 14; });
+    // sem foto: H2H com o adversário e as últimas partidas
+    if (!foto && r.adversario) {
+      const jogos = data.tenis.filter((m) => sportOf(m) === esporte && (mesmoNome(m.adversario, r.adversario) || mesmoNome(m.adversario2, r.adversario))).sort(desc);
+      const cc = contaVDE(jogos), hY = tY + 130;
+      rr(x, 80, hY, bW, 330, 30); x.fillStyle = "rgba(255,255,255,.04)"; x.fill(); x.strokeStyle = "rgba(255,255,255,.12)"; x.stroke();
+      x.fillStyle = "rgba(255,255,255,.6)"; x.font = `700 30px ${BODY}`; x.fillText(caber(x, `H2H CONTRA ${r.adversario.trim().toUpperCase()}`, 700, 30, BODY, bW - 60), 110, hY + 64);
+      x.font = `900 120px ${DISP}`; x.fillStyle = RED; x.fillText(`${cc.v}`, 110, hY + 200);
+      let w = x.measureText(`${cc.v}`).width; x.fillStyle = "rgba(255,255,255,.4)"; x.font = `800 70px ${DISP}`; x.fillText("  x  ", 110 + w, hY + 192);
+      w += x.measureText("  x  ").width; x.font = `900 120px ${DISP}`; x.fillStyle = "#fff"; x.fillText(`${cc.d}`, 110 + w, hY + 200);
+      x.fillStyle = "rgba(255,255,255,.55)"; x.font = `600 30px ${BODY}`; x.fillText(`${cc.t} ${cc.t === 1 ? "jogo" : "jogos"}${cc.e ? ` · ${cc.e} ${cc.e === 1 ? "empate" : "empates"}` : ""} · ${pctDe(cc.v, cc.t)} de vitórias`, 110, hY + 270);
+      // bolinhas das últimas
+      jogos.slice(0, 5).reverse().forEach((m, i) => {
+        const cx = 80 + bW - 60 - (Math.min(5, jogos.length) - 1 - i) * 74, cy = hY + 160;
+        x.beginPath(); x.arc(cx, cy, 30, 0, Math.PI * 2);
+        if (m.resultado === "V") { x.fillStyle = RED; x.fill(); } else { x.strokeStyle = "rgba(255,255,255,.45)"; x.lineWidth = 3; x.stroke(); }
+        x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `900 34px ${DISP}`; x.fillText(m.resultado, cx, cy + 12); x.textAlign = "left";
+      });
+    }
+    rodape(x);
+    mostrarCartao(c, `zhen-partida-${r.data || "jogo"}.jpg`, "Compartilhar resultado");
+  }
+
+  async function cartaoH2H() {
+    if (!h2hPerson) return;
+    const k = norm(h2hPerson);
+    const contra = sportMatches().filter((r) => (norm(r.adversario) === k || norm(r.adversario2) === k) && modOk(r) && surfOk(r) && kindOk(r)).sort(desc);
+    const com = h2hMod === "simples" ? [] : sportMatches().filter((r) => norm(r.parceiro) === k && surfOk(r) && kindOk(r)).sort(desc);
+    const parceria = !contra.length && com.length;
+    const jogos = parceria ? com : contra;
+    if (!jogos.length) return;
+    const { c, x } = await novoCartao();
+    const filtros = [h2hMod === "todas" ? "" : h2hMod === "simples" ? "Simples" : "Duplas", h2hSurf === "todas" ? "" : courtLabel(h2hSurf), h2hKind === "todos" ? "" : h2hKind === "torneio" ? "Torneio" : "Treino", ePer === "sempre" ? "" : perNome()].filter(Boolean);
+    topo(x, allSports ? "Todos os esportes" : curSport);
+    x.textAlign = "center"; x.fillStyle = RED; x.font = `800 44px ${BODY}`;
+    x.fillText(parceria ? "PARCERIA NAS DUPLAS" : "HEAD TO HEAD", CW / 2, 360);
+    if (filtros.length) { x.fillStyle = "rgba(255,255,255,.55)"; x.font = `600 32px ${BODY}`; x.fillText(filtros.join(" · "), CW / 2, 414); }
+    const cc = contaVDE(jogos);
+    // nomes
+    x.fillStyle = "#fff";
+    x.fillText(caber(x, meuNomeTxt(), 700, 58, BODY, 420), CW / 4 + 20, 540);
+    x.fillText(caber(x, h2hPerson, 700, 58, BODY, 420), (CW * 3) / 4 - 20, 540);
+    // placar grande
+    x.font = `900 360px ${DISP}`; x.fillStyle = RED; x.fillText(String(cc.v), CW / 4 + 20, 900);
+    x.fillStyle = parceria ? "rgba(255,255,255,.8)" : "#fff"; x.fillText(String(cc.d), (CW * 3) / 4 - 20, 900);
+    x.font = `800 110px ${DISP}`; x.fillStyle = "rgba(255,255,255,.35)"; x.fillText("x", CW / 2, 820);
+    x.font = `700 30px ${BODY}`; x.fillStyle = "rgba(255,255,255,.6)";
+    x.fillText(parceria ? "VITÓRIAS JUNTOS" : "VITÓRIAS", CW / 4 + 20, 960);
+    x.fillText(parceria ? "DERROTAS JUNTOS" : `VITÓRIAS ${h2hPerson.trim().split(/\s+/)[0].toUpperCase().slice(0, 14)}`, (CW * 3) / 4 - 20, 960);
+    if (cc.e) { x.fillStyle = "rgba(255,255,255,.55)"; x.font = `600 32px ${BODY}`; x.fillText(`${cc.e} ${cc.e === 1 ? "empate" : "empates"}`, CW / 2, 1020); }
+    x.textAlign = "left";
+    // números
+    const g = gamesSets(jogos), p1 = primeiroSet(jogos);
+    let Y = 1130;
+    linhaBarra(x, Y, "% de vitórias", pctDe(cc.v, cc.t), cc.t ? cc.v / cc.t : 0); Y += 130;
+    if (g.gt) { linhaBarra(x, Y, `${g.pontos ? "Pontos" : "Games"} vencidos`, `${g.gw}/${g.gt}`, g.gw / g.gt); Y += 130; }
+    if (g.st) { linhaBarra(x, Y, "Sets vencidos", `${g.sw}/${g.st}`, g.sw / g.st); Y += 130; }
+    if (p1.t && Y < 1600) { linhaBarra(x, Y, "Vence quando ganha o 1º set", pctDe(p1.v, p1.t), p1.v / p1.t); Y += 130; }
+    const u = jogos[0];
+    x.fillStyle = "rgba(255,255,255,.6)"; x.font = `600 32px ${BODY}`;
+    x.fillText(caber(x, `Último jogo: ${resNome(u.resultado)} · ${u.placar || ""} · ${brDate(u.data)}`, 600, 32, BODY, CW - 160), 80, Math.min(Y + 20, CH - 220));
+    rodape(x);
+    mostrarCartao(c, `zhen-h2h-${norm(h2hPerson).replace(/[^a-z0-9]+/g, "-")}.jpg`, "Compartilhar H2H");
+  }
+
+  async function cartaoResumo(mes, popup) {
+    const rowsAll = popup ? data.tenis : data.tenis.filter(inView);
+    const rm = resumoMes(mes, rowsAll);
+    if (!rm.c.t) return;
+    const { c, x } = await novoCartao();
+    topo(x, popup || allSports ? "Todos os esportes" : curSport);
+    x.textAlign = "left"; x.fillStyle = "rgba(255,255,255,.75)"; x.font = `800 64px ${DISP}`; x.fillText("SEU MÊS DE", 80, 390);
+    x.fillStyle = RED; x.fillText(caber(x, MESES[mes.getMonth()].toUpperCase(), 900, 250, DISP, CW - 160), 72, 610);
+    x.fillStyle = "rgba(255,255,255,.55)"; x.font = `600 44px ${BODY}`; x.fillText(String(mes.getFullYear()), 80, 690);
+    const cc = rm.c;
+    const tiles = [["Jogos", cc.t, false], ["Vitórias", cc.v, true], ["% de vitórias", pctDe(cc.v, cc.t), true], [cc.e ? "Empates" : "Derrotas", cc.e ? cc.e : cc.d, false], ["Melhor sequência", rm.best ? `${rm.best}` : "0", false], ["Dias ativos", rm.dias, false]];
+    const tw = (CW - 160 - 24) / 2, th = 220;
+    tiles.forEach(([lab, val, win], i) => {
+      const tx = 80 + (i % 2) * (tw + 24), ty = 780 + Math.floor(i / 2) * (th + 24);
+      rr(x, tx, ty, tw, th, 30); x.fillStyle = win ? "rgba(227,32,47,.14)" : "rgba(255,255,255,.05)"; x.fill();
+      x.strokeStyle = win ? "rgba(227,32,47,.55)" : "rgba(255,255,255,.14)"; x.lineWidth = 2; x.stroke();
+      x.fillStyle = win ? RED : "#fff"; x.font = `900 120px ${DISP}`; x.fillText(String(val), tx + 34, ty + 135);
+      x.fillStyle = "rgba(255,255,255,.62)"; x.font = `700 28px ${BODY}`; x.fillText(lab.toUpperCase(), tx + 36, ty + 186);
+    });
+    let Y = 780 + 3 * (th + 24) + 50;
+    x.font = `600 36px ${BODY}`; x.fillStyle = "rgba(255,255,255,.8)";
+    const delta = rm.ca.t ? Math.round((cc.v / cc.t) * 100) - Math.round((rm.ca.v / rm.ca.t) * 100) : null;
+    const notas = [
+      delta === null || delta === 0 ? "" : `${delta > 0 ? "▲" : "▼"} ${Math.abs(delta)} pontos de % de vitórias em relação a ${MESES[rm.ant.getMonth()]}`,
+      rm.mais && rm.mais.t >= 2 ? `Mais enfrentado: ${rm.mais.nome} (${rm.mais.t} jogos)` : "",
+      rm.camp ? `🏆 ${rm.camp} ${rm.camp === 1 ? "título" : "títulos"} no mês` : "",
+    ].filter(Boolean);
+    notas.forEach((t) => { x.fillText(caber(x, t, 600, 36, BODY, CW - 160), 80, Y); Y += 62; });
+    rodape(x);
+    mostrarCartao(c, `zhen-resumo-${mesKey(mes)}.jpg`, popup ? `Seu ${MESES[mes.getMonth()]} no Zhen` : "Compartilhar resumo", popup ? mes : null);
+  }
+
+  let cartaoAtual = null, cartaoUrl = "", cartaoMes = null;
+  function mostrarCartao(canvas, nome, titulo, mesPopup) {
+    canvas.toBlob((blob) => {
+      if (!blob) { status("Não consegui gerar a imagem.", "err"); return; }
+      if (cartaoUrl) URL.revokeObjectURL(cartaoUrl);
+      cartaoUrl = URL.createObjectURL(blob);
+      cartaoAtual = { blob, nome };
+      cartaoMes = mesPopup || null;
+      $("shareImg").src = cartaoUrl;
+      $("shareDl").href = cartaoUrl; $("shareDl").download = nome;
+      $("shareTitle").textContent = titulo;
+      $("shareSub").textContent = mesPopup ? "O mês virou! Veja como foi e compartilhe." : "Pronta para o Story ou o WhatsApp";
+      $("shareVer").hidden = !mesPopup;
+      let pode = false;
+      try { pode = !!(navigator.canShare && navigator.canShare({ files: [new File([blob], nome, { type: "image/jpeg" })] })); } catch {}
+      $("shareNative").hidden = !pode; $("shareDl").style.gridColumn = pode ? "" : "1 / -1";
+      $("shareBg").hidden = false;
+    }, "image/jpeg", 0.92);
+  }
+  function fecharCartao() { $("shareBg").hidden = true; }
+  $("shareClose").addEventListener("click", fecharCartao);
+  $("shareBg").addEventListener("click", (e) => { if (e.target === $("shareBg")) fecharCartao(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("shareBg").hidden) { e.stopImmediatePropagation(); fecharCartao(); } }, true);
+  $("shareNative").addEventListener("click", async () => {
+    if (!cartaoAtual) return;
+    try { await navigator.share({ files: [new File([cartaoAtual.blob], cartaoAtual.nome, { type: "image/jpeg" })], title: "Zhen" }); }
+    catch (err) { if (err && err.name !== "AbortError") status("Não deu para compartilhar daqui. Use Baixar imagem.", "err"); }
+  });
+  $("shareVer").addEventListener("click", () => {
+    const m = cartaoMes; fecharCartao();
+    if (m) { eMes = m; allSports = true; try { localStorage.setItem("zhen_todos", "1"); } catch {} }
+    eView = "geral";
+    if (location.hash !== "#estatisticas") { location.hash = "#estatisticas"; showTab(); }
+    renderTennis();
+    setTimeout(() => $("eResumoCard").scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  });
+
+  // quando o mês vira: mostra uma vez o resumo do mês que passou
+  let resumoChecado = false;
+  function checaResumoMes() {
+    if (resumoChecado || !canWrite || !(backend === "local" || dataReady)) return;
+    resumoChecado = true;
+    const k = mesKey(now);
+    let visto = null; try { visto = localStorage.getItem("zhen_resumo_visto"); } catch {}
+    if (visto === k) return;
+    try { localStorage.setItem("zhen_resumo_visto", k); } catch {}
+    const ant = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    if (!data.tenis.some((r) => (r.data || "").startsWith(mesKey(ant)))) return;
+    setTimeout(() => { if ($("shareBg").hidden && $("matchBg").hidden && $("sheetBg").hidden) cartaoResumo(ant, true); }, 900);
+  }
 
   function applyDoubles() {
     const d = $("tType").value === "Duplas";
@@ -3089,7 +3742,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   let editingMatch = null;
   function sairEdicaoPartida() {
     editingMatch = null;
-    tPodium = ""; applyPodium(); tFoto = ""; mostraFoto();
+    tPodium = ""; applyPodium(); tFoto = ""; mostraFoto(); tDes = false; aplicaDes();
     $("tOpp").value = ""; $("tOpp2").value = ""; $("tPartner").value = ""; $("tScore").value = ""; $("tNote").value = ""; $("tPreview").textContent = "";
     $("tDate").value = iso(new Date());
     $("tSubmit").textContent = "Salvar partida"; $("tEditCancel").hidden = true;
@@ -3099,6 +3752,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   }
   function editarPartida(id) {
     const r = data.tenis.find((x) => x.id === id); if (!r) return;
+    if (location.hash !== "#resultados") { location.hash = "#resultados"; showTab(); }
     if (!$("allBg").hidden) $("allBg").hidden = true;
     // o formulário passa a ser o do esporte dessa partida
     if (allSports || sportOf(r) !== curSport) {
@@ -3115,6 +3769,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     tKind = kindOf(r) === "torneio" ? "torneio" : "treino";
     $("tKind").querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", x.dataset.k === tKind));
     tPodium = podiumOf(r); applyPodium();
+    tDes = !!r.desistencia; tDesQuem = r.desistencia || ""; aplicaDes();
     $("tNote").value = r.obs || ""; tFoto = r.foto || ""; mostraFoto();
     const lig = data.atividades.find((a) => a.partida === id);
     if (lig && [...$("tCal").options].some((o) => o.value === calOf(lig))) $("tCal").value = calOf(lig);
@@ -3132,12 +3787,24 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   $("tForm2").addEventListener("submit", async (e) => {
     e.preventDefault();
     const p = parseScore($("tScore").value);
-    if (!p.result) { $("tPreview").textContent = "Não deu para definir o vencedor. Escreva os sets como 6-4 6-3."; shakeError($("tScore"), $("tPreview")); return; }
+    if (tDes && !tDesQuem) { $("tPreview").textContent = "Escolha quem desistiu: você ou o adversário."; shakeError($("tDesQuem"), $("tPreview")); return; }
+    if (tDes && !p.sets.length) { $("tPreview").textContent = "Escreva o placar até onde o jogo foi, como 6-4 2-1."; shakeError($("tScore"), $("tPreview")); return; }
+    if (!tDes && !p.result) { $("tPreview").textContent = "Não deu para definir o vencedor. Escreva os sets como 6-4 6-3."; shakeError($("tScore"), $("tPreview")); return; }
+    if (!tDes && p.result === "E" && tKind === "torneio") { $("tPreview").textContent = "Em torneio não existe empate. Confira o placar ou marque Desistência."; shakeError($("tScore"), $("tPreview")); return; }
+    const des = tDes ? tDesQuem : "";
+    // sets ganhos: numa desistência, o set que ficou pela metade não conta
+    const espSalvar = editingMatch ? sportOf(data.tenis.find((x) => x.id === editingMatch) || {}) : curSport;
+    let setsMe = p.me, setsOp = p.op;
+    if (des && p.sets.length && !ESPORTES_PONTOS.includes(espSalvar.toLowerCase())) {
+      const [la, lb] = p.sets[p.sets.length - 1];
+      if (!setCompleto(la, lb)) { if (la > lb) setsMe--; else if (lb > la) setsOp--; }
+    }
+    const resultado = des ? (des === "eu" ? "D" : "V") : p.result;
     const duplas = $("tType").value === "Duplas";
     const calId = $("tCal").value;
     try { localStorage.setItem("zhen_cal_esporte_" + curSport, calId); } catch {}
     const opps = [$("tOpp").value.trim(), duplas ? $("tOpp2").value.trim() : ""].filter(Boolean).join(" e ");
-    const texto = `${curSport}${duplas ? " (duplas)" : ""} vs ${opps} · ${resNome(p.result)} ${p.sets.map(([a, b]) => `${a}-${b}`).join(" ")}`;
+    const texto = `${curSport}${duplas ? " (duplas)" : ""} vs ${opps} · ${resNome(resultado)}${des ? ` (${des === "eu" ? "você desistiu" : "adversário desistiu"})` : ""} ${p.sets.map(([a, b]) => `${a}-${b}`).join(" ")}`;
     const day = $("tDate").value;
     const editando = editingMatch ? data.tenis.find((x) => x.id === editingMatch) : null;
     const matchId = editando ? editando.id : newId();
@@ -3148,7 +3815,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       esporte: editando ? sportOf(editando) : curSport,
       parceiro: duplas ? $("tPartner").value.trim() : "", adversario2: duplas ? $("tOpp2").value.trim() : "",
       data: $("tDate").value, adversario: $("tOpp").value.trim(),
-      placar: p.sets.map(([a, b]) => `${a}-${b}`).join(" "), sets: `${p.me}-${p.op}`, resultado: p.result,
+      placar: p.sets.map(([a, b]) => `${a}-${b}`).join(" "), sets: `${setsMe}-${setsOp}`, resultado, desistencia: des,
       quadra: $("tSurf").value, modalidade: $("tType").value, tipo: tKind, colocacao: tKind === "torneio" ? tPodium : "", obs: $("tNote").value.trim(), foto: tFoto || "", criado: editando ? (editando.criado || Date.now()) : Date.now(),
     });
     if (!okMatch) return;
@@ -3169,6 +3836,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const okAct = calId ? await save("atividades", actId, { data: day, cal: calId, tipo: "geral", atividade: texto, minutos: 0, partida: matchId, torneio, colocacao: torneio ? tPodium : "", obs: $("tNote").value.trim(), criado: Date.now() }) : false;
     tPodium = ""; applyPodium();
     $("tOpp").value = ""; $("tOpp2").value = ""; $("tPartner").value = ""; $("tScore").value = ""; $("tNote").value = ""; $("tPreview").textContent = "";
+    tDes = false; aplicaDes(); $("tPreview").textContent = "";
     tFoto = ""; mostraFoto();
     if (okAct && canWrite) sendToCalendar(calId, day, actId);
   });
@@ -3176,6 +3844,9 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   // games e sets vencidos (no tênis de mesa, badminton, squash e pickleball o placar é em pontos)
   const ESPORTES_PONTOS = ["tênis de mesa", "pingue-pongue", "badminton", "squash", "pickleball"];
   const porPontos = (r) => ESPORTES_PONTOS.includes(sportOf(r).toLowerCase());
+  // set terminado (games): 6 com 2 de vantagem, 7-6, ou super tie-break; numa desistência o último set pode ter ficado pela metade
+  const setCompleto = (a, b) => { const hi = Math.max(a, b), lo = Math.min(a, b); return (hi >= 6 && hi - lo >= 2) || (hi === 7 && lo === 6) || (hi >= 10 && hi - lo >= 2); };
+  const setPelaMetade = (r, sets, i) => !!r.desistencia && !porPontos(r) && i === sets.length - 1 && !setCompleto(sets[i][0], sets[i][1]);
   function gamesSets(rows) {
     // só esportes de pontos -> o primeiro quadro vira "pontos"; misturado, os de pontos ficam fora da conta de games
     const soPontos = rows.length > 0 && rows.every(porPontos);
@@ -3183,6 +3854,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     for (const r of rows) {
       const sets = parseScore(r.placar).sets, pontos = porPontos(r);
       sets.forEach(([a, b], i) => {
+        if (setPelaMetade(r, sets, i)) { if (!pontos || soPontos) { gw += a; gt += a + b; } return; }
         if (a === b) return;
         st++; if (a > b) sw++;
         if (pontos && !soPontos) return;
@@ -3201,13 +3873,15 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("tAllSports").setAttribute("aria-pressed", allSports);
     $("tab-resultados").classList.toggle("all-on", allSports);
     $("tGrpTitle").textContent = editingMatch ? "Editando partida" : allSports ? `Nova partida de ${curSport}` : "Partida";
+    renderStatsTab();
     renderH2H();
     const rows = data.tenis.filter(inView).sort((a, b) => (b.data || "").localeCompare(a.data || "") || (b.criado || 0) - (a.criado || 0));
-    const wins = rows.filter((r) => r.resultado === "V").length;
-    const loss = rows.filter((r) => r.resultado === "D").length;
-    $("tTotal").textContent = rows.length;
+    const rowsP = rows.filter(perOk).filter(gOk);
+    const wins = rowsP.filter((r) => r.resultado === "V").length;
+    const loss = rowsP.filter((r) => r.resultado === "D").length;
+    $("tTotal").textContent = rowsP.length;
     // sequência de vitórias seguidas, contando da partida mais recente
-    let ws = 0; for (const r of rows) { if (r.resultado === "V") ws++; else break; }
+    let ws = 0; for (const r of rowsP) { if (r.resultado === "V") ws++; else break; }
     $("tFire").hidden = ws < 2;
     $("tFire").innerHTML = ws >= 2 ? flameSVG(true) + `<b class="snum">${ws}</b>` : "";
     applySportTheme();
@@ -3215,14 +3889,14 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("tFire").setAttribute("aria-label", ws >= 2 ? `${ws} vitórias seguidas` : "");
     $("tWins").textContent = wins;
     $("tLoss").textContent = loss;
-    $("tPct").textContent = pctDe(wins, rows.length);
-    $("tPctD").textContent = pctDe(loss, rows.length);
-    const emp = rows.length - wins - loss;
+    $("tPct").textContent = pctDe(wins, rowsP.length);
+    $("tPctD").textContent = pctDe(loss, rowsP.length);
+    const emp = rowsP.length - wins - loss;
     $("tEmp").textContent = emp;
-    $("tEmpBox").hidden = $("tPctEBox").hidden = !emp; $("tPctE").textContent = pctDe(emp, rows.length);
-    const p1 = primeiroSet(rows);
+    $("tEmpBox").hidden = $("tPctEBox").hidden = !emp; $("tPctE").textContent = pctDe(emp, rowsP.length);
+    const p1 = primeiroSet(rowsP);
     $("t1SetBox").hidden = !p1.t; $("t1Set").innerHTML = `${pctDe(p1.v, p1.t)} <small class="h2hsub">${p1.v} de ${p1.t}</small>`;
-    const gs = gamesSets(rows);
+    const gs = gamesSets(rowsP);
     $("tGamesLbl").textContent = (gs.pontos ? "Pontos" : "Games") + " vencidos";
     $("tGamesPctLbl").textContent = `% de ${gs.pontos ? "pontos" : "games"} vencidos`;
     $("tGames").innerHTML = fracHTML(gs.gw, gs.gt); $("tSets").innerHTML = fracHTML(gs.sw, gs.st);
@@ -3247,7 +3921,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
       return `<li class="match${r.id === editingMatch ? " editando" : ""}" data-id="${esc(r.id)}">
         <span class="res ${r.resultado}" aria-label="${resNome(r.resultado)}">${r.resultado}</span>
         <div style="min-width:0">
-          <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}${r.foto ? `<span class="fotoic" title="Tem foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/></svg></span>` : ""}</div>
+          <div class="who">vs ${esc(r.adversario)}${r.adversario2 ? ` e ${esc(r.adversario2)}` : ""}<span class="ktag ${kindOf(r)}">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${podiumTag(r)}${desTag(r)}${r.foto ? `<span class="fotoic" title="Tem foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.3"/></svg></span>` : ""}</div>
           ${r.parceiro ? `<div class="meta">Parceiro: <b style="color:var(--fg)">${esc(r.parceiro)}</b></div>` : ""}
           <div class="meta">${allSports ? `<span class="sporttag">${esc(sportOf(r))}</span>` : ""}${when} · ${esc(courtOf(r))} · ${esc(r.modalidade)}</div>${r.obs ? `<div class="obs-clip" title="Toque para ver tudo">${esc(r.obs)}</div>` : ""}
         </div>
@@ -3380,7 +4054,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 
   // Checkbox check: caixinha do "Todos os esportes"
   (function checkboxCheck() {
-    const btn = $("tAllSports"); if (!btn) return;
+    ["tAllSports", "tDes"].map((id) => $(id)).filter(Boolean).forEach((btn) => {
     const box = document.createElement("span");
     box.className = "t-check"; box.setAttribute("aria-hidden", "true");
     box.innerHTML = '<svg viewBox="0 0 12 12"><path d="M2.2 6.3l2.5 2.5L9.8 3.6"/></svg>';
@@ -3392,6 +4066,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     new MutationObserver(ink).observe(btn, { attributes: true, attributeFilter: ["aria-pressed"] });
     new MutationObserver(ink).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     ink();
+    });
   })();
 
   // Input clear with dissolve: × nas buscas do H2H e do "Ver todas"
@@ -4097,7 +4772,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     $("mdBody").innerHTML = `
       <div class="md-hero${r.foto ? " com-foto" : ""}" id="mdHero">${r.foto ? `<img src="${esc(r.foto)}" alt="Foto da partida">` : ""}
         <div class="md-hero-txt">
-          <div class="md-tags"><span class="md-tag res-${r.resultado}">${resNome(r.resultado)}</span><span class="md-tag">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${pod ? `<span class="md-tag">${pod === "campeao" ? "🏆 Campeão" : "🥈 Vice"}</span>` : ""}<span class="md-tag">${esc(esporte)}</span></div>
+          <div class="md-tags"><span class="md-tag res-${r.resultado}">${resNome(r.resultado)}</span><span class="md-tag">${kindOf(r) === "torneio" ? "Torneio" : "Treino"}</span>${pod ? `<span class="md-tag">${pod === "campeao" ? "🏆 Campeão" : "🥈 Vice"}</span>` : ""}${desNome(r) ? `<span class="md-tag">${desNome(r)}</span>` : ""}<span class="md-tag">${esc(esporte)}</span></div>
           <h3 class="md-title" id="mdTitle"><small>${duplas ? "Duplas" : "Simples"} · ${esc(quando)}</small>vs ${eles}</h3>
         </div>
       </div>
@@ -4106,7 +4781,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
         ${sec("Dados da partida", `<div class="md-grid">${info.map(([k, v]) => `<div class="md-info"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div>`)}
         ${r.obs ? sec("Observação", `<div class="md-obs">${esc(r.obs)}</div>`) : ""}
         ${h2h ? sec(duplas ? "Confronto com a dupla" : "Confronto direto (H2H)", `<div class="md-h2h">${h2h}</div>`) : ""}
-        ${canWrite ? sec("", `<div class="md-acoes"><button type="button" id="mdEditar">Editar partida</button><button type="button" class="ghost" id="mdH2H">Ver no H2H</button></div>`) : ""}
+        ${sec("", `<div class="md-acoes">${canWrite ? `<button type="button" id="mdEditar">Editar partida</button>` : ""}<button type="button" class="ghost" id="mdH2H">Ver no H2H</button></div><button type="button" class="eshare" id="mdShare"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartilhar resultado</button>`)}
       </div>`;
     $("matchBg").hidden = false;
     $("matchBg").querySelector(".sheet").scrollTop = 0;
@@ -4116,7 +4791,8 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   $("matchBg").addEventListener("click", (e) => {
     if (e.target === $("matchBg")) { fecharPartida(); return; }
     const hero = e.target.closest("#mdHero.com-foto"); if (hero) { hero.classList.toggle("zoom"); return; }
-    if (e.target.closest("#mdEditar")) { const id = mdAtual; fecharPartida(); if (!$("h2hBg").hidden) closeH2H(); editarPartida(id); return; }
+    if (e.target.closest("#mdEditar")) { const id = mdAtual; fecharPartida(); editarPartida(id); return; }
+    if (e.target.closest("#mdShare")) { const r = data.tenis.find((x) => x.id === mdAtual); if (r) cartaoPartida(r); return; }
     if (e.target.closest("#mdH2H")) {
       const r = data.tenis.find((x) => x.id === mdAtual); fecharPartida(); if (!r) return;
       if (!$("allBg").hidden) $("allBg").hidden = true;
@@ -4195,7 +4871,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
     const nativo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "hidden");
     const closeMs = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--modal-close-dur")) || 150;
     const semMovimento = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    ["allBg", "h2hBg", "matchBg", "statsBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
+    ["allBg", "matchBg", "shareBg", "sheetBg", "authBg"].map((id) => document.getElementById(id)).filter(Boolean).forEach((el) => {
       el.classList.add("t-modal-bg");
       el.querySelectorAll(":scope > .sheet, :scope > .authcard").forEach((c) => c.classList.add("t-modal"));
       // o resto do site continua usando el.hidden; aqui o "esconder" espera a animação de fechar terminar
@@ -4218,14 +4894,16 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
   function renderAll() { renderCalPick(); renderCal(); renderSheet(); renderTennis(); renderPerfil(); }
   renderAll();
   startStorage();
+  setTimeout(checaResumoMes, 1200);
 
   /* ---------- Tabs sliding (transitions.dev): pílula que desliza entre as abas ---------- */
   (function tabsSliding() {
     const groups = [
       { el: document.querySelector("nav"), sel: '[aria-current="page"]' },
       { el: $("tKind"), sel: '[aria-checked="true"]' },
+      { el: $("tDesQuem"), sel: '[aria-checked="true"]' },
       ...[...document.querySelectorAll(".hseg")].filter((g) => g.id !== "authTabs").map((el) => ({ el, sel: '[aria-pressed="true"]' })),
-      ...["allKind", "hKind", "hSurf"].map((id) => ({ el: $(id), sel: '[aria-pressed="true"]' })),
+      ...["allKind", "hKind", "hSurf", "eSport", "ePer"].map((id) => ({ el: $(id), sel: '[aria-pressed="true"]' })),
     ].filter((g) => g.el);
     groups.forEach((g) => {
       g.el.classList.add("t-tabs");
