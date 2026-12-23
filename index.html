@@ -1637,7 +1637,7 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .ecol { display: grid; gap: 16px; align-content: start; min-width: 0; }
 @media (max-width: 979px) {
   .ecol { display: contents; }
-  .ecard-geral { order: 1; } #eResumoCard { order: 2; } #eRecCard { order: 3; } #eQuadraCard { order: 4; } #eEsporteCard { order: 5; } #eTieCard { order: 7; } #eEvoCard { order: 2; } #eResumoCard { order: 3; } #eCmpCard { order: 4; } #eRecCard { order: 5; } #eQuadraCard { order: 6; } #eEsporteCard { order: 6; }
+  .ecard-geral { order: 1; } #eResumoCard { order: 2; } #eRecCard { order: 3; } #eQuadraCard { order: 4; } #eEsporteCard { order: 5; } #eTieCard { order: 7; } #eMetasCard { order: 0; } #eEvoCard { order: 2; } #eResumoCard { order: 3; } #eCmpCard { order: 4; } #eRecCard { order: 5; } #eQuadraCard { order: 6; } #eEsporteCard { order: 6; }
 }
 @media (max-width: 520px) { .ecard { padding: 14px; border-radius: 16px; } #tab-estatisticas { gap: 14px; } }
 
@@ -1677,6 +1677,37 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 .cmptab td.b { color: var(--ink-3); }
 .cmptab .dl { display: inline-block; min-width: 54px; font-size: .78rem; font-weight: 800; }
 .cmptab .up { color: #7be3a1; } .cmptab .dn { color: #ff6b75; } .cmptab .eq { color: var(--ink-3); }
+
+/* menu aberto dentro de um card fica por cima dos cards seguintes */
+.ecard:has(.fsel.open) { position: relative; z-index: 30; }
+/* metas */
+.metas { display: grid; gap: 12px; }
+.meta { position: relative; display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); }
+.meta.ok { border-color: var(--red-soft); background: linear-gradient(135deg, var(--red-tint), rgba(255, 255, 255, .03)); }
+.meta-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.meta-n { font-weight: 800; font-size: .98rem; line-height: 1.25; }
+.meta-n small { display: block; margin-top: 2px; font-weight: 600; font-size: .74rem; color: var(--ink-3); }
+.meta-x { flex: none; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 9px; background: transparent; border: 0; color: var(--ink-3); font-size: 1.1rem; line-height: 1; }
+.meta-x:hover { background: rgba(255, 255, 255, .08); color: #fff; filter: none; }
+.meta-v { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--ink-2); }
+.meta-v b { font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; color: #fff; letter-spacing: .02em; }
+.meta-v b small { font-size: .95rem; color: var(--ink-3); }
+.meta .ebar-track { height: 10px; }
+.meta-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; color: var(--win, var(--red)); }
+.meta-seq { font-size: .76rem; color: var(--ink-3); font-weight: 600; }
+.meta-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; border-radius: 12px; background: transparent; color: var(--fg); border: 1px dashed var(--red-soft); font-weight: 700; font-size: .9rem; }
+.metaform { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .12); }
+.metaform[hidden] { display: none; }
+.metaform .mrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 8px; }
+.metaform .field { min-width: 0; display: grid; gap: 6px; }
+.metaform input[type=number] { width: 100%; }
+.metaform .mbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.metaform .mprev { margin: 0; font-size: .84rem; color: var(--ink-2); }
+.mtoast { position: fixed; left: 50%; top: max(18px, env(safe-area-inset-top, 0px)); transform: translate(-50%, -20px); opacity: 0; z-index: 95; pointer-events: none;
+  padding: 12px 18px; border-radius: 14px; background: rgba(0, 0, 0, .92); border: 1px solid var(--red-soft); color: #fff; font-weight: 800; font-size: .95rem;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .9); transition: opacity .3s, transform .3s cubic-bezier(.2, .8, .2, 1); width: max-content; max-width: calc(100vw - 32px); text-align: center; line-height: 1.3; }
+.mtoast small { display: block; margin-top: 3px; font-weight: 600; font-size: .82rem; color: var(--ink-2); }
+.mtoast.on { opacity: 1; transform: translate(-50%, 0); }
 .ebar-n { font-weight: 700; font-size: .92rem; min-width: 0; overflow-wrap: anywhere; }
 .ebar-v { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
 .ebar-v b { font-family: var(--font-display); font-weight: 900; font-size: 1.3rem; color: var(--red); line-height: 1; }
@@ -2074,6 +2105,25 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
       </div>
       </div>
       <div class="ecol">
+      <div class="ecard" id="eMetasCard">
+        <div class="ecard-head"><h3>Metas</h3><span class="esub" id="eMetasSub"></span></div>
+        <div class="metas" id="eMetas"></div>
+        <form class="metaform" id="metaForm" hidden autocomplete="off">
+          <div class="mrow">
+            <div class="field"><label class="label" for="mTipo">Meta</label><div class="selwrap"><select id="mTipo">
+              <option value="jogos">Jogar partidas</option><option value="vitorias">Vencer partidas</option><option value="pct">% de vitórias</option><option value="dias">Dias ativos</option></select></div></div>
+            <div class="field"><label class="label" for="mAlvo" id="mAlvoLbl">Quantas</label><input id="mAlvo" type="number" inputmode="numeric" min="1" max="100" value="3" required></div>
+          </div>
+          <div class="mrow">
+            <div class="field"><label class="label" for="mEsporte">Esporte</label><div class="selwrap"><select id="mEsporte"><option value="">Todos</option></select></div></div>
+            <div class="field"><label class="label" for="mPer">Por</label><div class="selwrap"><select id="mPer"><option value="semana">Semana</option><option value="mes">Mês</option></select></div></div>
+          </div>
+          <p class="mprev" id="metaPrev"></p>
+          <div class="mbtns"><button type="button" class="ghost" id="mCancel">Cancelar</button><button type="submit">Criar meta</button></div>
+        </form>
+        <button type="button" class="meta-add" id="metaAdd">+ Nova meta</button>
+      </div>
+
       <div class="ecard" id="eResumoCard">
         <div class="ecard-head"><h3>Resumo do mês</h3>
           <div class="emes"><button type="button" class="dmini" id="eMesPrev" aria-label="Mês anterior">‹</button><span id="eMesNome"></span><button type="button" class="dmini" id="eMesNext" aria-label="Próximo mês">›</button></div>
@@ -3663,6 +3713,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     $("eResumoShare").hidden = !c.t;
     renderEvo(base);
     renderCmp(base);
+    renderMetas();
     checaResumoMes();
   }
 
@@ -3692,6 +3743,132 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
     const b = e.target.closest(".erec[data-id], .erec[data-p]"); if (!b) return;
     if (b.dataset.id) abrirPartida(b.dataset.id);
     else { $("hSearch").value = ""; openH2H(b.dataset.p); }
+  });
+
+
+  /* ---------- METAS ---------- */
+  const META_MAX = 4;
+  const metasLista = () => { const m = perfilDoc().metas; return Array.isArray(m) ? m : []; };
+  const META_TIPOS = { jogos: "Jogar", vitorias: "Vencer", pct: "% de vitórias", dias: "Dias ativos" };
+  function metaFaixa(per, ref) {
+    // período que contém a data ref (semana de segunda a domingo, ou mês)
+    if (per === "semana") { const ini = parseISO(weekStart(ref)); const fim = new Date(ini); fim.setDate(fim.getDate() + 6); return { ini: iso(ini), fim: iso(fim), fimD: fim }; }
+    const ini = new Date(ref.getFullYear(), ref.getMonth(), 1), fim = new Date(ref.getFullYear(), ref.getMonth() + 1, 0);
+    return { ini: iso(ini), fim: iso(fim), fimD: fim };
+  }
+  const metaVolta = (per, ref, n) => per === "semana" ? new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 7 * n) : new Date(ref.getFullYear(), ref.getMonth() - n, 1);
+  function metaConta(m, fx) {
+    const dentro = (d) => (d || "") >= fx.ini && (d || "") <= fx.fim;
+    if (m.tipo === "dias") {
+      const dias = new Set([...data.atividades.filter((a) => dentro(a.data)).map((a) => a.data), ...data.tenis.filter((r) => dentro(r.data)).map((r) => r.data)]);
+      return { val: dias.size, ok: dias.size >= m.alvo, n: dias.size };
+    }
+    const rows = data.tenis.filter((r) => dentro(r.data) && (!m.esporte || sportOf(r) === m.esporte));
+    const c = contaVDE(rows);
+    if (m.tipo === "jogos") return { val: c.t, ok: c.t >= m.alvo, n: c.t };
+    if (m.tipo === "vitorias") return { val: c.v, ok: c.v >= m.alvo, n: c.t };
+    const p = c.t ? Math.round((c.v / c.t) * 100) : 0;
+    return { val: p, ok: c.t >= 3 && p >= m.alvo, n: c.t, c };
+  }
+  function metaTitulo(m) {
+    const per = m.per === "semana" ? "por semana" : "por mês";
+    const esp = m.tipo === "dias" ? "no calendário" : m.esporte ? `de ${m.esporte}` : "";
+    if (m.tipo === "jogos") return `Jogar ${m.alvo} ${m.alvo === 1 ? "partida" : "partidas"} ${esp} ${per}`.replace(/\s+/g, " ");
+    if (m.tipo === "vitorias") return `Vencer ${m.alvo} ${m.alvo === 1 ? "partida" : "partidas"} ${esp} ${per}`.replace(/\s+/g, " ");
+    if (m.tipo === "pct") return `${m.alvo}% de vitórias ${m.esporte ? `no ${m.esporte} ` : ""}${per}`;
+    return `${m.alvo} ${m.alvo === 1 ? "dia ativo" : "dias ativos"} ${per}`;
+  }
+  function metaSeq(m) {
+    // quantos períodos seguidos a meta foi batida (o atual conta se já bateu)
+    const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let n = metaConta(m, metaFaixa(m.per, hoje)).ok ? 1 : 0;
+    for (let i = 1; i <= 104; i++) { if (metaConta(m, metaFaixa(m.per, metaVolta(m.per, hoje, i))).ok) n++; else break; }
+    return n;
+  }
+  function renderMetas() {
+    const lista = metasLista();
+    const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let batidas = 0;
+    $("eMetas").innerHTML = lista.length ? lista.map((m) => {
+      const fx = metaFaixa(m.per, hoje), r = metaConta(m, fx);
+      if (r.ok) batidas++;
+      const p = Math.max(0, Math.min(100, Math.round((r.val / m.alvo) * 100)));
+      const faltaD = Math.round((fx.fimD - hoje) / 864e5);
+      const quando = faltaD === 0 ? "hoje é o último dia" : `${faltaD} ${faltaD === 1 ? "dia" : "dias"} até o fim ${m.per === "semana" ? "da semana" : "do mês"}`;
+      const falta = m.alvo - r.val;
+      const nome = m.tipo === "jogos" ? (falta === 1 ? "partida" : "partidas") : m.tipo === "vitorias" ? (falta === 1 ? "vitória" : "vitórias") : (falta === 1 ? "dia" : "dias");
+      let info;
+      if (m.tipo === "pct") info = r.n < 3 ? `${r.n} de 3 jogos para valer · ${quando}` : r.ok ? `${vdeCurto(r.c)} · ${quando}` : `${vdeCurto(r.c)} · ${m.alvo - r.val === 1 ? "falta 1 ponto" : `faltam ${m.alvo - r.val} pontos`} · ${quando}`;
+      else info = r.ok ? (r.val > m.alvo ? `passou ${r.val - m.alvo} da meta · ${quando}` : quando) : `${falta === 1 ? "falta" : "faltam"} ${falta} ${nome} · ${quando}`;
+      const seq = metaSeq(m), unid = m.per === "semana" ? (seq === 1 ? "semana" : "semanas") : (seq === 1 ? "mês" : "meses");
+      const v = m.tipo === "pct" ? `${r.n ? r.val + "%" : "–"}<small> / ${m.alvo}%</small>` : `${r.val}<small> / ${m.alvo}</small>`;
+      return `<div class="meta${r.ok ? " ok" : ""}">
+        <div class="meta-top"><span class="meta-n">${esc(metaTitulo(m))}<small>${m.per === "semana" ? "Esta semana" : nomeMes(hoje).replace(/^./, (ch) => ch.toUpperCase())}</small></span>${canWrite ? `<button type="button" class="meta-x" data-del="${esc(m.id)}" aria-label="Apagar meta">×</button>` : ""}</div>
+        <div class="meta-v"><span>${r.ok ? `<span class="meta-tag">🔥 Meta batida!</span>` : esc(info)}</span><b>${v}</b></div>
+        <div class="ebar-track"><i style="width:${p}%"></i></div>
+        <div class="meta-v"><span class="meta-seq">${r.ok ? esc(info) : ""}</span><span class="meta-seq">${seq >= 2 ? `🔥 ${seq} ${unid} seguidas` : ""}</span></div>
+      </div>`;
+    }).join("") : vazio("Crie uma meta, por exemplo jogar 3 vezes por semana, e acompanhe aqui. Quando bater, aparece o 🔥.");
+    $("eMetasSub").textContent = lista.length ? `${batidas} de ${lista.length} ${lista.length === 1 ? "batida" : "batidas"}` : "";
+    $("metaAdd").hidden = !canWrite || lista.length >= META_MAX || !$("metaForm").hidden;
+    avisaMetas(lista, hoje);
+  }
+  // quando uma meta é batida pela primeira vez no período, mostra um aviso rápido
+  let metasVistas = null;
+  function avisaMetas(lista, hoje) {
+    if (!(backend === "local" || dataReady)) return;
+    const agora = lista.filter((m) => metaConta(m, metaFaixa(m.per, hoje)).ok).map((m) => m.id + "@" + metaFaixa(m.per, hoje).ini);
+    let visto = []; try { visto = JSON.parse(localStorage.getItem("zhen_metas_vistas") || "[]"); } catch {}
+    const novas = agora.filter((k) => !visto.includes(k));
+    if (metasVistas !== null && novas.length) {
+      const m = lista.find((x) => novas[0].startsWith(x.id + "@"));
+      if (m) toastMeta(`🔥 Meta batida!<small>${esc(metaTitulo(m))}</small>`);
+    }
+    metasVistas = agora;
+    try { localStorage.setItem("zhen_metas_vistas", JSON.stringify([...new Set([...visto, ...agora])].slice(-60))); } catch {}
+  }
+  let toastT = null;
+  function toastMeta(txt) {
+    let el = document.getElementById("mToast");
+    if (!el) { el = document.createElement("div"); el.id = "mToast"; el.className = "mtoast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+    el.innerHTML = txt; requestAnimationFrame(() => el.classList.add("on"));
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3200);
+  }
+  function metaFormPrev() {
+    const tipo = $("mTipo").value;
+    if (tipo === "pct") { $("mPer").value = "mes"; if (+$("mAlvo").value < 10 || +$("mAlvo").value > 100) $("mAlvo").value = 60; }
+    $("mPer").disabled = tipo === "pct";
+    $("mEsporte").disabled = tipo === "dias";
+    if (tipo === "dias") $("mEsporte").value = "";
+    $("mAlvo").max = tipo === "pct" ? 100 : 50;
+    $("mAlvoLbl").textContent = tipo === "pct" ? "% mínima" : "Quantidade";
+    const a = Math.max(1, Math.min(+$("mAlvo").max, Math.round(+$("mAlvo").value || 1)));
+    $("metaPrev").textContent = "Sua meta: " + metaTitulo({ tipo, alvo: a, per: $("mPer").value, esporte: $("mEsporte").value }) + (tipo === "pct" ? " (vale a partir de 3 jogos no mês)" : "") + ".";
+  }
+  $("metaAdd").addEventListener("click", () => {
+    const opts = ["", ...sportList()];
+    $("mEsporte").innerHTML = opts.map((n) => `<option value="${esc(n)}">${n ? esc(n) : "Todos"}</option>`).join("");
+    $("mEsporte").value = allSports ? "" : curSport;
+    $("mTipo").value = "jogos"; $("mAlvo").value = 3; $("mPer").value = "semana";
+    $("metaForm").hidden = false; $("metaAdd").hidden = true; metaFormPrev();
+  });
+  ["mTipo", "mEsporte", "mPer"].forEach((id) => $(id).addEventListener("change", metaFormPrev));
+  $("mAlvo").addEventListener("input", metaFormPrev);
+  $("mCancel").addEventListener("click", () => { $("metaForm").hidden = true; renderMetas(); });
+  $("metaForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!canWrite) return;
+    const tipo = $("mTipo").value, max = tipo === "pct" ? 100 : 50;
+    const alvo = Math.max(1, Math.min(max, Math.round(+$("mAlvo").value || 0)));
+    const m = { id: newId(), tipo, alvo, per: tipo === "pct" ? "mes" : $("mPer").value, esporte: tipo === "dias" ? "" : $("mEsporte").value, criado: Date.now() };
+    $("metaForm").hidden = true;
+    await savePerfil({ metas: [...metasLista(), m].slice(0, META_MAX) });
+  });
+  $("eMetas").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-del]"); if (!b || !canWrite) return;
+    const m = metasLista().find((x) => x.id === b.dataset.del); if (!m) return;
+    if (!confirm(`Apagar a meta "${metaTitulo(m)}"?`)) return;
+    await savePerfil({ metas: metasLista().filter((x) => x.id !== m.id) });
   });
 
   /* ---------- evolução: % de vitórias mês a mês (últimos 12 meses) ---------- */
