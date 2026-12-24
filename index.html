@@ -1681,28 +1681,28 @@ body.cal-brasa::after { content: ""; position: fixed; inset: -40px; z-index: -1;
 /* menu aberto dentro de um card fica por cima dos cards seguintes */
 .ecard:has(.fsel.open) { position: relative; z-index: 30; }
 /* metas */
-.metas { display: grid; gap: 12px; }
-.meta { position: relative; display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); }
-.meta.ok { border-color: var(--red-soft); background: linear-gradient(135deg, var(--red-tint), rgba(255, 255, 255, .03)); }
-.meta-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.meta-n { font-weight: 800; font-size: .98rem; line-height: 1.25; }
-.meta-n small { display: block; margin-top: 2px; font-weight: 600; font-size: .74rem; color: var(--ink-3); }
-.meta-x { flex: none; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 9px; background: transparent; border: 0; color: var(--ink-3); font-size: 1.1rem; line-height: 1; }
-.meta-x:hover { background: rgba(255, 255, 255, .08); color: #fff; filter: none; }
-.meta-v { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--ink-2); }
-.meta-v b { font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; color: #fff; letter-spacing: .02em; }
-.meta-v b small { font-size: .95rem; color: var(--ink-3); }
-.meta .ebar-track { height: 10px; }
-.meta-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; color: var(--win, var(--red)); }
-.meta-seq { font-size: .76rem; color: var(--ink-3); font-weight: 600; }
-.meta-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; border-radius: 12px; background: transparent; color: var(--fg); border: 1px dashed var(--red-soft); font-weight: 700; font-size: .9rem; }
-.metaform { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .12); }
-.metaform[hidden] { display: none; }
-.metaform .mrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 8px; }
-.metaform .field { min-width: 0; display: grid; gap: 6px; }
-.metaform input[type=number] { width: 100%; }
-.metaform .mbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.metaform .mprev { margin: 0; font-size: .84rem; color: var(--ink-2); }
+.goals { display: grid; gap: 12px; }
+.goal { position: relative; display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); }
+.goal.ok { border-color: var(--red-soft); background: linear-gradient(135deg, var(--red-tint), rgba(255, 255, 255, .03)); }
+.goal-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.goal-n { font-weight: 800; font-size: .98rem; line-height: 1.25; }
+.goal-n small { display: block; margin-top: 2px; font-weight: 600; font-size: .74rem; color: var(--ink-3); }
+.goal-x { flex: none; width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border-radius: 9px; background: transparent; border: 0; color: var(--ink-3); font-size: 1.1rem; line-height: 1; }
+.goal-x:hover { background: rgba(255, 255, 255, .08); color: #fff; filter: none; }
+.goal-v { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .8rem; color: var(--ink-2); }
+.goal-v b { font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; color: #fff; letter-spacing: .02em;  white-space: nowrap; flex: none; }
+.goal-v b small { font-size: .95rem; color: var(--ink-3); }
+.goal .ebar-track { height: 10px; }
+.goal-tag { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 800; color: var(--win, var(--red)); }
+.goal-seq { font-size: .76rem; color: var(--ink-3); font-weight: 600; }
+.goal-add { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px 16px; border-radius: 12px; background: transparent; color: var(--fg); border: 1px dashed var(--red-soft); font-weight: 700; font-size: .9rem; }
+.goalform { display: grid; gap: 12px; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(255, 255, 255, .12); }
+.goalform[hidden] { display: none; }
+.goalform .mrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .8fr); gap: 8px; }
+.goalform .field { min-width: 0; display: grid; gap: 6px; }
+.goalform input[type=number] { width: 100%; }
+.goalform .mbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.goalform .mprev { margin: 0; font-size: .84rem; color: var(--ink-2); }
 .mtoast { position: fixed; left: 50%; top: max(18px, env(safe-area-inset-top, 0px)); transform: translate(-50%, -20px); opacity: 0; z-index: 95; pointer-events: none;
   padding: 12px 18px; border-radius: 14px; background: rgba(0, 0, 0, .92); border: 1px solid var(--red-soft); color: #fff; font-weight: 800; font-size: .95rem;
   box-shadow: 0 16px 40px -12px rgba(0, 0, 0, .9); transition: opacity .3s, transform .3s cubic-bezier(.2, .8, .2, 1); width: max-content; max-width: calc(100vw - 32px); text-align: center; line-height: 1.3; }
@@ -2107,8 +2107,8 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
       <div class="ecol">
       <div class="ecard" id="eMetasCard">
         <div class="ecard-head"><h3>Metas</h3><span class="esub" id="eMetasSub"></span></div>
-        <div class="metas" id="eMetas"></div>
-        <form class="metaform" id="metaForm" hidden autocomplete="off">
+        <div class="goals" id="eMetas"></div>
+        <form class="goalform" id="metaForm" hidden autocomplete="off">
           <div class="mrow">
             <div class="field"><label class="label" for="mTipo">Meta</label><div class="selwrap"><select id="mTipo">
               <option value="jogos">Jogar partidas</option><option value="vitorias">Vencer partidas</option><option value="pct">% de vitórias</option><option value="dias">Dias ativos</option></select></div></div>
@@ -2121,7 +2121,7 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
           <p class="mprev" id="metaPrev"></p>
           <div class="mbtns"><button type="button" class="ghost" id="mCancel">Cancelar</button><button type="submit">Criar meta</button></div>
         </form>
-        <button type="button" class="meta-add" id="metaAdd">+ Nova meta</button>
+        <button type="button" class="goal-add" id="metaAdd">+ Nova meta</button>
       </div>
 
       <div class="ecard" id="eResumoCard">
@@ -3802,11 +3802,11 @@ body[class*="theme-"] .ebar-track { background: rgba(255, 255, 255, .14); }
       else info = r.ok ? (r.val > m.alvo ? `passou ${r.val - m.alvo} da meta · ${quando}` : quando) : `${falta === 1 ? "falta" : "faltam"} ${falta} ${nome} · ${quando}`;
       const seq = metaSeq(m), unid = m.per === "semana" ? (seq === 1 ? "semana" : "semanas") : (seq === 1 ? "mês" : "meses");
       const v = m.tipo === "pct" ? `${r.n ? r.val + "%" : "–"}<small> / ${m.alvo}%</small>` : `${r.val}<small> / ${m.alvo}</small>`;
-      return `<div class="meta${r.ok ? " ok" : ""}">
-        <div class="meta-top"><span class="meta-n">${esc(metaTitulo(m))}<small>${m.per === "semana" ? "Esta semana" : nomeMes(hoje).replace(/^./, (ch) => ch.toUpperCase())}</small></span>${canWrite ? `<button type="button" class="meta-x" data-del="${esc(m.id)}" aria-label="Apagar meta">×</button>` : ""}</div>
-        <div class="meta-v"><span>${r.ok ? `<span class="meta-tag">🔥 Meta batida!</span>` : esc(info)}</span><b>${v}</b></div>
+      return `<div class="goal${r.ok ? " ok" : ""}">
+        <div class="goal-top"><span class="goal-n">${esc(metaTitulo(m))}<small>${m.per === "semana" ? "Esta semana" : nomeMes(hoje).replace(/^./, (ch) => ch.toUpperCase())}</small></span>${canWrite ? `<button type="button" class="goal-x" data-del="${esc(m.id)}" aria-label="Apagar meta">×</button>` : ""}</div>
+        <div class="goal-v"><span>${r.ok ? `<span class="goal-tag">🔥 Meta batida!</span>` : esc(info)}</span><b>${v}</b></div>
         <div class="ebar-track"><i style="width:${p}%"></i></div>
-        <div class="meta-v"><span class="meta-seq">${r.ok ? esc(info) : ""}</span><span class="meta-seq">${seq >= 2 ? `🔥 ${seq} ${unid} seguidas` : ""}</span></div>
+        <div class="goal-v"><span class="goal-seq">${r.ok ? esc(info) : ""}</span><span class="goal-seq">${seq >= 2 ? `🔥 ${seq} ${unid} seguidas` : ""}</span></div>
       </div>`;
     }).join("") : vazio("Crie uma meta, por exemplo jogar 3 vezes por semana, e acompanhe aqui. Quando bater, aparece o 🔥.");
     $("eMetasSub").textContent = lista.length ? `${batidas} de ${lista.length} ${lista.length === 1 ? "batida" : "batidas"}` : "";
